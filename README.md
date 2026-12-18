@@ -1,205 +1,112 @@
-# AiAgents Task Solving Benchmark 🚀
-**Projekt Badawczy do Pracy Magisterskiej / Inżynierskiej**
-*Porównanie skuteczności pojedynczego agenta (Solo ReAct), zaawansowanych baseline'ów (Reflexion, Best-of-3) oraz roju wieloagentowego (Multi-Agent Swarm) przy zrównanym budżecie obliczeniowym na GPU RTX 5080 (16 GB).*
+# AiAgents Task Solving Benchmark v3.0 🚀
+**Platforma Badawcza do Pracy Magisterskiej**
+*Empiryczne porównanie skuteczności pojedynczego agenta (Solo ReAct), zaawansowanych baseline'ów o zrównanym budżecie (Solo Reflexion, Solo Best-of-3) oraz skierowanego grafu roju wieloagentowego $G=(V, E)$ (Multi-Agent Swarm) z symulacją hybrydowej architektury kaskadowej na akceleratorze NVIDIA GeForce RTX 5080 (16 GB GDDR7).*
 
 [![CI/CD Pipeline](https://github.com/Wiktor/AgentsBenchmark/actions/workflows/ci.yml/badge.svg)](https://github.com/Wiktor/AgentsBenchmark/actions/workflows/ci.yml)
 ![Python 3.11 | 3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue.svg)
-![Tests](https://img.shields.io/badge/tests-44%20passed-brightgreen.svg)
-![Vue 3 & Vuetify](https://img.shields.io/badge/frontend-Vue%203%20%2B%20Vuetify%203-41B883.svg)
+![Tests](https://img.shields.io/badge/tests-60%20passed-brightgreen.svg)
+![Vue 3 & Vuetify 3](https://img.shields.io/badge/frontend-Vue%203%20%2B%20Vuetify%203-41B883.svg)
 ![Ollama Ready](https://img.shields.io/badge/ollama-local%20llm-black.svg)
 [![Metodologia Magisterska](https://img.shields.io/badge/docs-Metodologia%20Magisterska-blueviolet.svg)](docs/METODOLOGIA_BADANIA_MAGISTERSKIEGO.md)
 
-> 📘 **Dokumentacja Akademicka:** Szczegółowy model formalny, formalizację grafu roju $G=(V, E)$, 4 hipotezy badawcze, badanie ablacyjne, zrównanie kosztu tokenów oraz taksonomię błędów znajdziesz w dokumencie: **[`docs/METODOLOGIA_BADANIA_MAGISTERSKIEGO.md`](docs/METODOLOGIA_BADANIA_MAGISTERSKIEGO.md)**.
+> 📘 **Dokumentacja Akademicka:** Szczegółowy model formalny, formalizację grafu kognitywnego $G=(V, E)$ i macierzy przejść Markowa $P(v_{t+1} \mid v_t)$, 4 hipotezy badawcze ($H_1$–$H_4$), badanie ablacyjne, symulację routera kaskadowego oraz nieparametryczny rygor statystyczny znajdziesz w dokumencie: **[`docs/METODOLOGIA_BADANIA_MAGISTERSKIEGO.md`](docs/METODOLOGIA_BADANIA_MAGISTERSKIEGO.md)**.
 
 ---
 
-## 📸 Prezentacja Interfejsu Graficznego (Dashboard GUI Preview)
+## 📸 Prezentacja Interfejsu Graficznego (Vue 3 + Vuetify 3 SPA)
 
-Projekt został wyposażony w nowoczesny interfejs graficzny Single Page Application (Vue 3 + Vuetify 3), umożliwiający pełną kontrolę nad procesem badawczym, analizę heurystyk roju agentów, bezpośrednie zarządzanie modelami Ollama oraz natychmiastowy podgląd generowanych materiałów do pracy inżynierskiej. Kolorystyka i kontrast wszystkich tekstów są w pełni sterowane przez silnik motywów Vuetify (zgodność WCAG AAA).
+Projekt posiada rozbudowany, 6-modułowy interfejs graficzny Single Page Application (Vue 3 + Vuetify 3) z pełnym wsparciem dla motywów Dark/Light (zgodność WCAG AAA):
 
-### 1. Centrum Sterowania (Control Center)
-Główny panel badawczy z syntetycznymi kartami KPI (postęp badania, średnia punktacja Solo vs Swarm, wyliczenia istotności statystycznej Wilcoxona), parametrami wykonania badania masowego, przyciskiem zarządzania modelami Ollama oraz konsolą zdarzeń live terminal stream.
+1. **Centrum Sterowania (Control Center)** — syntetyczne karty KPI (postęp korpusu, bilans Wygrane/Remisy/Porażki, średnie wyniki z przedziałami Bootstrap 95% CI, test Wilcoxona i $\delta$ Cliffa), uruchamianie badań masowych i ablacyjnych w tle, telemetria VRAM GPU RTX 5080 oraz strumień zdarzeń na żywo (SSE Live Terminal).
+2. **Laboratorium Zadania & Sandbox Obrony Magisterskiej (Task Lab & Live Defense Sandbox)** — inspekcja wieloturowych debat z korpusu 35 zadań, podgląd wewnętrznych kroków *Solo Reflexion* i *Best-of-3*, klikalna ścieżka grafu ról, rozbicie ocen 3 sędziów LLM oraz **tryb rozwiązywania dowolnego własnego problemu na żywo** podczas obrony pracy magisterskiej.
+3. **Analityka Badawcza & Graf Kognitywny $G=(V,E)$** — interaktywna wizualizacja SVG skierowanego grafu roju z macierzą przejść Markowa $P(v_{t+1} \mid v_t)$, karty automatycznej weryfikacji hipotez $H_1$–$H_4$, symulator hybrydowych architektur kaskadowych (Pareto Optimum), audyt higieny danych oraz kalibracja *LLM Jury vs Ground Truth*.
+4. **Konfiguracja Agentów i Modeli LLM (10 Ról Kognitywnych)** — edycja modeli i promptów systemowych na żywo, pobieranie wag z rejestru Ollama jednym kliknięciem oraz interaktywny podgląd wykluczeń w wariantach ablacyjnych.
+5. **Wyniki Pomiarowe & Galeria 8 Wykresów Publikacyjnych (300 DPI)** — wielokryterialne filtrowanie i sortowanie wyników, szybkie przejście do inspekcji debaty, pełnoekranowy podgląd Lightbox wykresów 300 DPI oraz eksport do Excel/CSV.
+6. **Generator Pracy Magisterskiej & Eksport Overleaf (.zip)** — sformatowany podgląd akademicki Rozdziału 5 oraz Metodologii, podgląd kodu źródłowego `.tex`, eksplorator 8 gotowych tabel `\begin{table}` z kopiowaniem do schowka oraz pobieranie kompletnej paczki ZIP gotowej do wgrania na **Overleaf**.
 
 ![Centrum Sterowania - Dashboard](docs/screenshots/01_dashboard_control_center.png)
-
----
-
-### 2. Laboratorium Zadania & Podgląd Debaty Roje (Task Lab & Swarm Debate)
-Moduł interaktywnego uruchamiania pojedynczych zadań eksperymentalnych: porównanie odpowiedzi pojedynczego agenta ReAct z pełną wieloturową debatą roju agentów kognitywnych (kolejne tury, dedykowane role, wywołania kodu Python i narzędzi) oraz werdyktem 3-modelowego panelu sędziowskiego LLM Jury.
-
 ![Laboratorium Zadania & Debata Swarm](docs/screenshots/02_task_lab_debate.png)
-
----
-
-### 3. Konfiguracja Agentów i Modeli LLM (Agents & Models Matrix)
-Wizualna matryca 10 wyspecjalizowanych ról kognitywnych (m.in. *Discussion Manager*, *Information Analyst*, *Local Data Archivist*, *Python Developer*, *QA Engineer*, *Security Auditor*, *Scientific Fact-Checker*, *Chief Logician*, *Devil's Advocate*, *Secretary*) z możliwością modyfikacji modeli Ollama, pobierania nowych modeli do lokalnej instancji oraz edycji promptów systemowych w czasie rzeczywistym.
-
 ![Konfiguracja Agentów i Modeli](docs/screenshots/03_agents_configuration.png)
-
----
-
-### 4. Zarządzanie Modelami Ollama (One-Click Model Pull Dialog)
-Wbudowane okno dialogowe umożliwiające bezpośrednie pobieranie dowolnych wag modeli z biblioteki ollama.com do lokalnej pamięci karty graficznej (`/api/ollama/pull`), zestaw rekomendacji modeli zoptymalizowanych dla architektury roju (RTX 5080 16 GB) oraz automatyczne odświeżanie listy zainstalowanych modeli.
-
-![Zarządzanie Modelami Ollama](docs/screenshots/07_ollama_model_manager.png)
-
----
-
-### 5. Wyniki Pomiarów & Wykresy Publikacyjne (300 DPI)
-Kompletna tabela pomiarowa zarejestrowanych zadań z checkpointu (dokładne wyniki punktowe, zysk z debaty, czasy wykonania, koszty USD) wraz z interaktywną galerią wykresów naukowych generowanych przez Seaborn i Matplotlib.
-
-![Wyniki i Tabela Pomiarowa](docs/screenshots/04_results_and_charts.png)
-
-#### Pełna Galeria Wykresów Publikacyjnych (300 DPI)
-Wszystkie wykresy skalowane są bezstratnie (tryb `contain` bez obcinania etykiet, osi czy legend):
-
 ![Galeria Wykresów Publikacyjnych](docs/screenshots/04b_publication_figures_gallery.png)
 
 ---
 
-### 6. Automatyczny Szkic Rozdziału 5 & Tabele LaTeX
-Bezpośredni podgląd wygenerowanego tekstu Rozdziału 5 pracy inżynierskiej (*Dyskusja Wyników i Wnioski*), zawierającego gotowe tabele LaTeX, interpretację statystyczną (Wilcoxon, t-Student, wielkość efektu d Cohena, zgodność Kendalla W) oraz podsumowanie hipotez badawczych.
+## 📌 Kluczowe Innowacje i Cechy Wersji v3.0 (Magisterium)
 
-![Rozdział 5 i Eksport LaTeX](docs/screenshots/05_thesis_chapter_draft.png)
-
----
-
-### 7. Personalizacja Wizualna (Tryb Ciemny / Jasny)
-Wbudowany przełącznik motywu z pełnym wsparciem dla trybu ciemnego (Dark Theme) oraz jasnego (Light Theme).
-
-![Tryb Jasny Dashboardu](docs/screenshots/06_dashboard_light_theme.png)
-
----
-
-## 📌 Główne Cechy & Architektura v2.2
-
-- **Nowoczesny Dashboard Vue 3 + Vuetify 3 (GUI)**:
-  - Uruchamiany jednym poleceniem: `python main.py gui` pod adresem `http://localhost:8000`.
-  - Zarządzanie badaniem, start/stop w tle, podgląd debaty roju na żywo (dymki czatu, role, kod, narzędzia).
-  - Interaktywna edycja ról agentów i modeli LLM w czasie rzeczywistym.
-  - Podgląd wyników, wykresów publikacyjnych (300 DPI) oraz szkicu Rozdziału 5 pracy inżynierskiej.
-- **Pobieranie i Zarządzanie Modelami Ollama**:
-  - Dedykowane endpointy REST: `GET /api/ollama/models` oraz `POST /api/ollama/pull`.
-  - Możliwość pobrania dowolnego modelu z oficjalnego rejestru Ollama bezpośrednio z interfejsu GUI bez potrzeby otwierania terminala.
-  - Wykaz modeli rekomendowanych dla ról kognitywnych i sędziowskich.
-- **Optymalizacja pod NVIDIA GeForce RTX 5080 (16 GB GDDR7)**:
-  - 100% GPU Offload z akceleracją CUDA 12 i Flash Attention.
-  - Dobór modeli najnowszej generacji: **Phi-4 (Microsoft)**, **DeepSeek-R1 14B**, **Qwen 2.5 Coder 14B**, **Mistral-NeMo 12B (Mistral+NVIDIA)**, **Qwen 2.5 14B**.
-  - Błyskawiczne przełączanie wag z dysku NVMe (ok. 2.2 sekundy).
-- **Wielomodelowość (Provider Agnostic)**:
-  - Działa w 100% lokalnie przez **Ollama** (`http://localhost:11434/v1`).
-  - Lub przełączaj się jednym parametrem na **Groq**, **OpenAI**, **OpenRouter**, **vLLM** bez zmiany w kodzie!
-- **Podwójna Ewaluacja (Ground Truth + 3-Model LLM Jury)**:
-  - Obiektywna weryfikacja wzorców liczbowych, regexów i algorytmów (*Ground Truth*).
-  - Niezależny 3-osobowy panel sędziowski LLM (*LLM-as-a-Judge Jury*) z Microsoft Phi-4, Alibaba Qwen 2.5 i Mistral-NeMo.
-- **Metodologia i Statystyka do Pracy Inżynierskiej**:
-  - Test rang Wilcoxona (*p-value*) oraz test t-Studenta.
-  - Standaryzowana wielkość efektu ($d$ Cohena).
-  - Współczynnik zgodności sędziów Kendalla ($W$).
-  - Analiza ewolucji odpowiedzi w turach (Tura 5 -> Tura 10 -> Finał) oraz wskaźnik samo-korekty (*Self-Correction*).
-  - Analiza efektywności tokenowej i kosztowej (krzywa Pareto).
-- **Automatyczny Eksport do LaTeX & Excel**:
-  - Generowanie kompletnego **Rozdziału 5 (Dyskusja Wyników i Wnioski)** w formatach `.tex` i `.md`.
-  - Gotowe tabele `\begin{table}` w katalogu `results/reports/` do wklejenia w pracy (`.tex`).
-  - Stylizowany wielozakładkowy arkusz Excel (`results/badanie_groupchat_wyniki.xlsx`).
-  - Wykresy publikacyjne o rozdzielczości 300 DPI (`results/figures/`).
-- **Mechanizm Checkpointów (Wznawianie po awarii)**:
-  - Zapis stanu po każdym zadaniu w `results/checkpoint.jsonl`.
-  - Automatyczne wznawianie badania od miejsca zatrzymania (`--resume`).
-- **Jakość Kodu & CI/CD**:
-  - Kompletny pakiet 31 testów jednostkowych i integracyjnych (`pytest`).
-  - GitHub Actions Workflow testujący backend na Pythonie 3.11 i 3.12 oraz kompilujący frontend.
+- **Kontekstowa Orkiestracja Grafu Kognitywnego $G=(V, E)$**:
+  - Dynamiczny wybór mówcy $v_{t+1} = \operatorname{Orchestrator}(H_t, Q, v_t)$ uwzględniający ostatnie wypowiedzi $H_t$, licznik aktywacji ról oraz status błędów narzędziowych.
+  - Routing odporny na badania ablacyjne (*ablation-safe fallback chains*) oraz strażnik anty-oscylacyjny eliminujący jałowe pętle `coder <-> qa_engineer`.
+- **Izolowany Sandbox Egzekucji Kodu Python**:
+  - Każdy blok kodu agenta wykonywany jest w odizolowanym katalogu tymczasowym (`tempfile.TemporaryDirectory` z flagą `-I`), co eliminuje wycieki stanu baz SQLite pomiędzy turami oraz chroni repozytorium przed artefaktami plikowymi.
+- **Zaawansowane Baseline'y Zrównanego Budżetu (*Compute & Token Parity*)**:
+  - **Solo Best-of-3 (*Self-Consistency*)** z rzeczywistym próbkowaniem różnorodności ($T = 0.7$ oraz niezależne przesunięcia ziarna RNG `seed + 101*i`) i syntezą konsensusu.
+  - **Solo Reflexion** ( trójfazowa pętla: *Draft* $\to$ *Self-Critique* $\to$ *Revision*).
+- **Symulator Hybrydowej Architektury Kaskadowej (*Adaptive Cascade Router*)**:
+  - Empiryczna symulacja 5 polityk routingu (m.in. *Kaskada Trudnościowa* oraz *Dwustopniowa Kaskada Weryfikacyjna / Verifier Gate* z uczciwym dwuetapowym rozliczaniem tokenów i czasu).
+- **Podwójnie Ślepa Ocena Sędziowska (*Position-Debiased Blind LLM Jury*)**:
+  - Anonimizacja architektur (`KANDYDAT W1–W4`) oraz deterministyczna permutacja kolejności odpowiedzi (zależna od skrótu MD5 zapytania) eliminująca zarówno *authority bias*, jak i *position/recency bias* (Zheng et al., 2023).
+- **Szybkie Potoki Badawcze dla Hipotezy $H_2$ i Hipotezy $H_3$**:
+  - Dedykowany moduł `experiments_h2_h3.py` dogrywający wyłącznie *Solo Reflexion* i *Solo Best-of-3* do już policzonego Roju (`tabela_hipoteza_h2_baselines.tex` + `hipoteza_h2_baselines.png`, oszczędność ~6–8h GPU) oraz automatycznie agregujący badania ablacyjne (`tabela_ablacji_h3.tex` + `hipoteza_h3_ablacja.png`).
+- **Pełny Rygor Statystyczny (Parametryczny i Nieparametryczny)**:
+  - Test normalności różnic sparowanych **Shapiro-Wilka** formalnie uzasadniający dobór testów nieparametrycznych.
+  - Test rang znakowanych **Wilcoxona** oraz sparowany test **$t$-Studenta**.
+  - Nieparametryczny rozmiar efektu **$\delta$ Cliffa** (z interpretacją Romano et al.) oraz parametryczne **$d$ Cohena**.
+  - Nieparametryczne przedziały ufności **Bootstrap 95% CI ($B = 2000$)** dla przyrostu $\Delta$ oraz parametryczne 95% CI.
+  - Deterministyczny współczynnik zgodności sędziów **Kendalla $W$** z poprawką na rangi wiązane (*tie-corrected*).
+  - Audyt kalibracji **LLM Jury vs. Ground Truth** oraz detektor higieny danych (*Dry-Run Mock Isolation*).
+- **8 Wykresów Publikacyjnych 300 DPI + 8 Tabel LaTeX + Eksport Overleaf ZIP**:
+  - Automatyczna generacja mapy ciepła macierzy Markowa (`macierz_przejsc_roju.png`), rozkładu wyników i krzywej kaskadowej (`rozklad_wynikow_i_kaskada.png`), krzywej Pareto, radaru kompetencji, skalowania trudności i ewolucji tur.
 
 ---
 
-## 🛠️ Instalacja i Konfiguracja
+## 🛠️ Instalacja i Uruchamianie
 
-### 1. Środowisko wirtualne Pythona
-Projekt wymaga Python 3.10+:
+### 1. Środowisko Python (3.11 / 3.12)
 ```powershell
-# Aktywacja środowiska wirtualnego (Windows PowerShell)
 .\.venv\Scripts\Activate.ps1
-
-# Instalacja zależności
 pip install -r requirements.txt
 ```
 
-### 2. Frontend Vue 3 + Vuetify (opcjonalnie dla deweloperów)
-Kod produkcyjny frontendu jest już skompilowany w katalogu `frontend/dist`. Jeśli chcesz rozwijać frontend:
-```bash
-cd frontend
-npm install
-npm run dev   # uruchamia dev server pod http://localhost:3000
-npm run build # buduje paczkę produkcyjną do frontend/dist
-```
-
-### 3. Konfiguracja kluczy (`.env`)
-Skopiuj plik `.env.example` do `.env`:
-```ini
-DEFAULT_PROVIDER=ollama   # lub 'groq', 'openai', 'openrouter'
-
-# Ustawienia lokalne Ollama
-OLLAMA_BASE_URL=http://localhost:11434/v1
-OLLAMA_KEEP_ALIVE=5m
-
-# Klucze API (opcjonalne do testów chmurowych)
-GROQ_API_KEY=
-OPENAI_API_KEY=
-OPENROUTER_API_KEY=
-```
-
----
-
-## 🧪 Testy Jednostkowe, Integracyjne i CI/CD
-
-Projekt posiada zintegrowany zestaw testów automatycznych opartych o `pytest` i `fastapi.testclient`:
-
-```powershell
-# Uruchomienie pełnego pakietu 31 testów
-pytest -v
-```
-
-Testowane obszary:
-- **Weryfikacja Deterministyczna (Ground Truth)**: Poprawność algorytmiczna i numeryczna odpowiedzi (np. paradoks Monty Halla, liczby Fibonacciego, ciąg Collatza, podchwytliwe prawa fizyki).
-- **Statystyka Badawcza**: $d$ Cohena (w tym obsługa $N \le 1$ i stałych wektorów), $W$ Kendalla, testy Wilcoxona i t-Studenta.
-- **REST API (FastAPI)**: Wszystkie endpointy stanu, zadań, ról agentów, wyników, wykresów, rozdziału pracy oraz walidacji pobierania modeli Ollama.
-- **Eksportery**: Generowanie tabel LaTeX (`\begin{table}`) oraz raportów HTML z logami konwersacji.
-
-GitHub Actions automatycznie uruchamia te testy w kontenerze `ubuntu-latest` dla wersji Python 3.11 i 3.12 oraz weryfikuje poprawność budowania frontendu Vue 3 (`npm run build`).
-
----
-
-## 🚀 Uruchamianie
-
-### 1. Nowoczesny Dashboard Web Vue 3 + Vuetify (Zalecane)
-Uruchamia kompletny serwer FastAPI z interfejsem Vue/Vuetify:
+### 2. Uruchomienie Platformy Webowej (FastAPI + Vue 3 / Vuetify 3)
 ```powershell
 python main.py gui
 ```
-Otwórz przeglądarkę pod adresem: **`http://localhost:8000`**
+Otwórz w przeglądarce: **`http://127.0.0.1:8000`**
 
-W panelu możesz:
-- Zarządzać lokalnymi modelami Ollama i pobierać nowe wagi jednym kliknięciem.
-- Uruchamiać pełne badania lub filtrować wg kategorii / trudności.
-- Testować pojedyncze zadania i oglądać debatę roju agentów krok po kroku.
-- Edytować role i modele agentów pod RTX 5080.
-- Przeglądać tabelę wyników, wykresy 300 DPI oraz wygenerowany Rozdział 5 pracy inżynierskiej.
-
-### 2. Pełne Badanie w Konsoli (Terminal Live Dashboard)
+### 3. Komendy Badawcze CLI
 ```powershell
+# Pełne badanie porównawcze w konsoli Rich Live
 python main.py run
-```
 
-### 3. Generowanie Rozdziału 5 i Raportów
-```powershell
-# Generowanie tekstu Rozdziału 5 do pracy (Markdown + LaTeX)
+# Badanie z wybranym baseline'em lub wariantem ablacyjnym
+python main.py run --baseline reflexion --ablation no_devil
+
+# Szybki potok Hipotezy H2 (dogrywa tylko Reflexion i Best-of-3 bez ponownego liczenia Roju!)
+python main.py run-h2
+
+# Szybki potok Hipotezy H3 (badanie ablacyjne ról na 10 zadaniach diagnostycznych lub --full)
+python main.py run-h3 --subset-10
+
+# Audyt hipotez magisterskich H1-H4, higieny danych i symulacji kaskadowej w terminalu
+python main.py audit
+
+# Przebudowa tabel LaTeX, arkusza Excel (7 zakładek) i Rozdziału 5 (.md + .tex)
+python main.py report
 python main.py draft-chapter
 
-# Aktualizacja tabel LaTeX i arkusza Excel
-python main.py report
-
-# Regeneracja wykresów publikacyjnych 300 DPI
+# Wygenerowanie wszystkich 8 wykresów publikacyjnych 300 DPI
 python main.py plot
+```
+
+### 4. Rozwój Frontendu i Testy Automatyczne
+```powershell
+# Pakiet 60 testów jednostkowych i integracyjnych
+pytest -v
+
+# Budowanie produkcyjnego frontendu Vue 3
+cd frontend
+npm install
+npm run build
 ```
 
 ---
@@ -207,41 +114,34 @@ python main.py plot
 ## 📁 Struktura Projektu
 
 ```text
-AiAgentsTaskSolvingBenchmark/
-├── .github/
-│   └── workflows/
-│       └── ci.yml                  # GitHub Actions CI/CD Pipeline (Python 3.11/3.12 + Vue build)
-├── docs/
-│   └── screenshots/                # Zrzuty ekranu interfejsu (Dashboard, Debata, Modele, Wykresy, Ollama)
-├── frontend/                       # Kompletny frontend Vue 3 + Vuetify 3
-│   ├── src/
-│   │   ├── plugins/vuetify.js      # Konfiguracja motywów (Dark/Light z WCAG AAA)
-│   │   ├── App.vue                 # Główny dashboard SPA z dialogiem pobierania modeli Ollama
-│   │   └── main.js
-│   ├── dist/                       # Skompilowany build produkcyjny serwowany przez FastAPI
-│   └── vite.config.js
+AgentsBenchmark/
+├── .github/workflows/ci.yml        # CI/CD Pipeline (Python 3.11/3.12 + Vite Vue 3 Build)
 ├── config/
-│   ├── benchmark_config.yaml       # Główna konfiguracja: modele, timeouty, ceny tokenów
-│   ├── agents.json                 # Definicje 10 agentów roju i promptów
-│   └── tasks.json                  # 35 zrównoważonych zadań badawczych
+│   ├── benchmark_config.yaml       # Parametry systemowe, modele, ceny referencyjne
+│   ├── agents.json                 # Definicje 10 ról kognitywnych i promptów
+│   └── tasks.json                  # Korpus 35 wielodomenowych zadań badawczych
+├── docs/
+│   ├── METODOLOGIA_BADANIA_MAGISTERSKIEGO.md
+│   └── screenshots/
+├── frontend/                       # Modularny SPA Vue 3 + Vuetify 3
+│   ├── src/
+│   │   ├── App.vue                 # Główna powłoka aplikacji (6 zakładek + eksporty)
+│   │   ├── components/
+│   │   │   ├── SwarmGraphPanel.vue # Interaktywny graf SVG G=(V,E), Markow, H1-H4, Kaskada
+│   │   │   ├── TaskLabPanel.vue    # Inspektor debaty + Sandbox własnych zadań na żywo
+│   │   │   └── ThesisDocsPanel.vue # Renderowanie Rozdziału 5, Metodologii i tabel LaTeX
+│   │   └── plugins/vuetify.js      # Motywy Dark / Light (WCAG AAA)
+│   └── dist/                       # Zoptymalizowany build serwowany przez FastAPI
 ├── src/
-│   ├── server.py                   # Backend FastAPI z endpointami Ollama (/api/ollama/pull) i SSE
-│   ├── runner.py                   # Główny silnik koordynacji badania
-│   ├── cli.py                      # Interfejs CLI (Typer)
-│   ├── agents/                     # Solo ReAct oraz Multi-Agent Swarm
-│   ├── evaluation/                 # Ground Truth, LLM Jury i statystyka (Wilcoxon, Cohen, Kendall)
-│   ├── storage/                    # Checkpointy, Excel, LaTeX, generator rozdziału
-│   └── visualization/              # Wykresy publikacyjne Seaborn/Matplotlib
-├── tests/                          # Kompletny pakiet testów jednostkowych i integracyjnych
-│   ├── test_unit.py                # Testy weryfikatorów, statystyk, checkpointów i konfiguracji
-│   └── test_integration.py         # Testy endpointów REST API i eksporterów
-├── results/
-│   ├── checkpoint.jsonl            # Przyrostowy zapis stanu badania
-│   ├── badanie_groupchat_wyniki.xlsx # Wyniki w arkuszu Excel
-│   ├── figures/                    # Wygenerowane wykresy 300 DPI (.png)
-│   ├── reports/                    # Gotowy Rozdział 5 i tabele LaTeX (.tex, .md)
-│   └── logs/                       # Szczegółowe logi HTML z każdej debaty
-├── pytest.ini                      # Konfiguracja testów pytest
-├── requirements.txt                # Zależności Pythona (w tym fastapi, uvicorn, pytest)
-└── main.py                         # Główny punkt wejściowy CLI
+│   ├── server.py                   # REST API FastAPI v3.0 + SSE + Eksport Overleaf ZIP
+│   ├── runner.py                   # Silnik wykonania z izolacją dry-run i telemetrią
+│   ├── cli.py                      # CLI Typer (run, gui, audit, report, plot, draft-chapter)
+│   ├── agents/                     # Solo ReAct, Best-of-N, Reflexion, Multi-Agent Swarm
+│   ├── benchmark/ablation.py       # 5 formalnych wariantów badań ablacyjnych
+│   ├── evaluation/                 # Ground Truth, LLM Jury, Statystyka, Graf i Kaskada
+│   ├── hardware/telemetry.py       # Profilowanie VRAM i przepustowości GPU RTX 5080
+│   ├── storage/                    # Checkpointy, Excel (7 arkuszy), LaTeX (8 tabel), Rozdział 5
+│   ├── tools/                      # Izolowany sandbox Python, kalkulator, RAG lokalny, DDGS
+│   └── visualization/plots.py      # 8 wykresów publikacyjnych 300 DPI (Seaborn/Matplotlib)
+└── tests/                          # 56 testów jednostkowych i integracyjnych (pytest)
 ```

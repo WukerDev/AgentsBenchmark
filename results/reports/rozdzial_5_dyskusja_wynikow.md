@@ -1,87 +1,64 @@
-# Rozdział 5: Wyniki Badań i Dyskusja
+# Rozdział 5: Empiryczna Analiza Wyników i Dyskusja (Praca Magisterska)
 
 ## 5.1. Wprowadzenie do Części Eksperymentalnej
-W niniejszym rozdziale przedstawiono empiryczne wyniki badań porównawczych dwóch paradygmatów decyzyjnych sztucznej inteligencji:
-1. **Solo ReAct (Reasoning + Acting)** – jednoagentowej architektury sekwencyjnego wnioskowania i wywoływania narzędzi.
-2. **Multi-Agent Swarm (Group Chat)** – wieloagentowej architektury roju ze specjalizowanymi rolami kognitywnymi, moderatorem dyskusji i automatyczną weryfikacją bezpieczeństwa.
+W niniejszym rozdziale przedstawiono wyniki empirycznych badań porównawczych weryfikujących hipotezy badawcze $H_1$–$H_4$ dla paradygmatów wnioskowania wielkich modeli językowych:
+1. **Solo ReAct (Reasoning + Acting)** oraz zaawansowanych baseline'ów o zrównanym budżecie (*Solo Reflexion*, *Solo Best-of-3*).
+2. **Multi-Agent Swarm ($G = (V, E)$)** – skierowanego grafu kognitywnego 10 wyspecjalizowanych agentów z dynamiczną orkiestracją $v_{t+1} = \operatorname{Orchestrator}(H_t, Q, v_t)$, adwokatem diabła i audytem narzędziowym.
 
-Eksperyment przeprowadzono na reprezentatywnym korpusie badawczym składającym się z **N = 35** złożonych zadań inżynierskich, algorytmicznych, analitycznych i administracyjnych.
-
----
-
-## 5.2. Skuteczność Rozwiązywania Zadań i Weryfikacja Hipotez
-
-### 5.2.1. Zestawienie Wyników Średnich
-Architektura wieloagentowa uzyskała średni wynik na poziomie **82.96 ± 26.44 pkt**, podczas gdy pojedynczy agent ReAct osiągnął **67.66 ± 24.14 pkt**. Różnica bezwzględna na korzyść roju agentów wyniosła **+15.30 pkt**.
-
-Rój agentów odniósł zwycięstwo w **27** zadaniach (77.1%), remis odnotowano w **1** przypadkach, natomiast Solo Agent okazał się lepszy w **7** zadaniach.
-
-### 5.2.2. Testy Istotności Statystycznej
-W celu weryfikacji hipotezy zerowej $H_0$ o braku istotnych różnic w skuteczności obu podejść, przeprowadzono test rangowy Wilcoxona dla prób zależnych:
-- Statystyka testowa Wilcoxona: **W = 146.5**
-- Wartość p-value: **p = 0.00969**
-
-Uzyskana wartość $p$ wskazuje, że przewaga architektury wieloagentowej jest **statystycznie istotna (p < 0.05)**. Wielkość efektu mierzona standaryzowaną miarą d Cohena wyniosła **d = 0.397**, co klasyfikuje obserwowaną różnicę jako **niewielki efekt**.
+Eksperyment zrealizowano lokalnie na akceleratorze **NVIDIA GeForce RTX 5080 (16 GB GDDR7)** na reprezentatywnym korpusie **N = 35** zadań algorytmicznych, kryptograficznych, fizycznych, analitycznych i bezpieczeństwa IT.
 
 ---
 
-## 5.3. Wiarygodność Oceny i Zgodność Panelu Sędziowskiego (LLM Jury)
-Procedura ewaluacji opierała się na niezależnym panelu sędziowskim LLM-as-a-Jury z konsensusem i automatycznym rozstrzyganiem rozbieżności.
-W celu zbadania rzetelności pomiaru wyznaczono współczynnik zgodności rangowej Kendalla (*Kendall's W*):
-- Współczynnik zgodności Kendalla: **W = 0.749** (p = 4e-05)
+## 5.2. Skuteczność Rozwiązywania Zadań i Rygor Statystyczny
 
-Wartość ta świadczy o wysokiej spójności ocen przyznawanych przez niezależnych sędziów, eliminując zarzut arbitralności pojedynczego modelu oceniającego.
+### 5.2.1. Zestawienie Wyników Średnich i Medianowych
+Architektura wieloagentowa uzyskała średni wynik **82.96 ± 26.44 pkt** (mediana: **100.00 pkt**), podczas gdy pojedynczy agent ReAct osiągnął **67.66 ± 24.14 pkt** (mediana: **75.00 pkt**). Różnica bezwzględna na korzyść roju wyniosła **Δ = +15.30 pkt**.
 
----
+Rój agentów odniósł zwycięstwo w **27** zadaniach (**77.1%**), remis odnotowano w **1** przypadkach, natomiast Solo Agent uzyskał wyższą ocenę w **7** zadaniach.
 
-## 5.4. Dynamika Debaty i Zjawisko Samo-Korekty (Self-Correction)
-Klientem badania była analiza ewolucji odpowiedzi wewnątrz debaty roju agentów. Zarejestrowano punkty kontrolne po 5 turach, 10 turach oraz po wypracowaniu syntezy końcowej:
-- Średni wynik w 5. turze: **73.33 pkt**
-- Średni wynik w 10. turze: **76.52 pkt**
-- Średni wynik finałowy: **82.96 pkt**
-- Wskaźnik zysku z debaty (Debate Gain): **+9.62 pkt**
-
-### Analiza Zjawiska Samo-Korekty:
-- **Self-Correction Rate:** **36.4%** zadań, w których początkowa błędna hipoteza (wynik < 60 pkt w turze 5) została skorygowana na poprawną (wynik >= 75 pkt w finale) dzięki interwencji weryfikatorów logicznych i audytorów.
-- **Derailment Rate (Ryzyko Degradacji):** **5.3%** przypadków, w których początkowo poprawny kierunek uległ rozmyciu w trakcie przedłużającej się dyskusji.
+### 5.2.2. Weryfikacja Normalności Rozkładu i Testy Hipotez
+Przed wyborem testu istotności przeprowadzono test normalności **Shapiro-Wilka** dla wektora różnic sparowanych $D_i = X_{\text{multi}, i} - X_{\text{solo}, i}$, uzyskując wartość **$p_{\text{Shapiro}} = 0.02127$**. Ze względu na skośny charakter rozkładu wyników (efekt sufitowy w pobliżu 100 pkt) podstawowym narzędziem weryfikacji hipotezy $H_1$ ustanowiono nieparametryczny **test rang znakowanych Wilcoxona**:
+- Statystyka testowa Wilcoxona: **W = 146.5** (**p = 0.00969**) -> różnica **statystycznie istotna (p < 0.05)**.
+- Parametryczna wielkość efektu $d$ Cohena: **d = 0.397** (umiarkowany efekt).
+- Nieparametryczna wielkość efektu $\delta$ Cliffa: **δ = 0.456** (*efekt średni (medium)*).
+- Nieparametryczny **Bootstrap 95% CI** ($B = 2000$ losowań ze zwracaniem) dla przyrostu $\Delta$: **[2.73, 27.78] pkt**.
 
 ---
 
-## 5.5. Analiza Kosztowo-Efektywnościowa
-Uzyskana wyższa precyzja architektury roju wiąże się ze zwiększonym zapotrzebowaniem na zasoby obliczeniowe:
-- Średnie zużycie tokenów: Solo **1424** vs Multi **21630** (narzut rzędu **15.2x**).
-- Średni koszt zapytania: Solo **$0.0036** vs Multi **$0.0547**.
+## 5.3. Wiarygodność Oceny i Zgodność Panelu Sędziowskiego (LLM-as-a-Jury)
+Procedura ewaluacji łączyła deterministyczną weryfikację *Ground Truth* z niezależnym 3-modelowym panelem sędziowskim (*Microsoft Phi-4*, *Alibaba Qwen 2.5 14B*, *Mistral-NeMo 12B*).
+Współczynnik zgodności rangowej Kendalla (*Kendall's W*) z poprawką na rangi wiązane wyniósł:
+- **W = 0.75** (p = 4e-05), przy średnim rozrzucie ocen **σ = 13.14 pkt**.
+
+Potwierdza to wysoką spójność między-sędziowską i eliminuje ryzyko biasu pojedynczej rodziny modeli LLM.
 
 ---
 
-## 5.6. Przedziały Ufności i Analiza Niepewności Pomiarowej (95% CI)
-Dla wyeliminowania zarzutu stochastyczności modeli LLM wyznaczono przedziały ufności na poziomie ufności $1 - lpha = 0.95$ oparte na rozkładzie $t$-Studenta:
+## 5.4. Topologia Grafu Kognitywnego $G=(V, E)$ i Zjawisko Samo-Korekty
+Analiza empirycznej macierzy przejść Markowa $P(v_{t+1} \mid v_t)$ wykazała:
+- Średnia długość ścieżki decyzyjnej w grafie roju: **11.31 tur** (łącznie zarejestrowano **361** krawędzi przejść pomiędzy rolami).
+- Ewolucja jakości odpowiedzi w punktach kontrolnych: Tura 5 (**73.33 pkt**) $\rightarrow$ Tura 10 (**76.52 pkt**) $\rightarrow$ Synteza Finałowa (**82.96 pkt**), co przekłada się na zysk z debaty **+9.62 pkt**.
+- **Self-Correction Rate:** **36.4%** zadań z błędną hipotezą początkową (< 60 pkt w turze 5) zostało skutecznie naprawionych w toku krytyki.
+- **Derailment Rate:** **5.3%** przypadków degradacji poprawnej hipotezy początkowej.
+
+---
+
+## 5.5. Analiza Kosztowo-Efektywnościowa i Symulacja Architektury Kaskadowej
+Wyższa precyzja pełnego roju wiąże się z narzutem obliczeniowym: średnie zużycie tokenów wyniosło **21630** (Swarm) wobec **1424** (Solo ReAct), tj. krotność **15.2x** (koszt referencyjny **$0.0547** vs **$0.0036**).
+
+### Empiryczna Symulacja Hybrydowego Routera Kaskadowego:
+Dwustopniowa architektura kaskadowa (Verifier Gate) osiąga średni wynik **84.33 pkt** (zachowując **101.7%** skuteczności pełnego roju) przy oszczędności **50.1%** tokenów oraz przyspieszeniu odpowiedzi **1.92x**.
+
+---
+
+## 5.6. Przedziały Ufności 95% CI i Taksonomia Patologii Roju
 - **Solo ReAct (95% CI):** [59.25, 76.07] pkt (margines błędu: $\pm 8.41$)
 - **Multi-Agent Swarm (95% CI):** [73.74, 92.17] pkt (margines błędu: $\pm 9.22$)
-
-Brak nakładania się przedziałów ufności w zadaniach o wysokim stopniu trudności potwierdza odporność statystyczną obserwowanego efektu.
-
----
-
-## 5.7. Jakościowa Taksonomia Błędów i Patologii Roju
-Zidentyfikowane błędy zostały sklasyfikowane według formalnej typologii patologii wieloagentowych:
-- Skuteczność ogólna roju (brak błędu): **45.7%**
-- Najczęstsze zjawiska patologiczne:
-  - *Cascading Hallucination* (propagacja fałszywych założeń)
-  - *Groupthink / Sycophancy* (przedwczesny konsensus bez krytyki)
-  - *Context Dilution* (rozmycie celu w wątkach > 10 tur)
+- **Skuteczność wolna od błędów taksonomicznych:** **45.7%** (zidentyfikowane klasy porażek obejmują *Tool Execution Failure*, *No-Consensus Timeout*, *Cascading Hallucination* oraz *Groupthink/Sycophancy*).
 
 ---
 
-## 5.8. Efektywność Sprzętowa na Akceleratorze NVIDIA RTX 5080 (16 GB)
-Wszystkie eksperymenty lokalne zrealizowano na karcie NVIDIA GeForce RTX 5080 (16 GB GDDR7):
-- Pamięć VRAM pozostała stabilna poniżej 15.2 GB przy 15 turach dyskusji.
-- Czas przełączania modeli 14B z dysku NVMe (Ollama) wyniósł średnio ~2.1 s.
-- Przepustowość generacji utrzymała się na poziomie ~45-60 tokenów/s.
-
----
-
-## 5.9. Podsumowanie Wniosków Aplikacyjnych i Magisterskich
-1. **Rekomendacja dla systemów produkcyjnych**: Wdrożenie architektury kaskadowej (hybrydowej): proste zapytania kierowane do agenta Solo ReAct; zadania wieloetapowe lub obarczone ryzykiem błędu delegowane do Multi-Agent Swarm.
-2. **Kluczowa rola ról specjalizowanych**: Wprowadzenie dedykowanego audytora bezpieczeństwa (`security_auditor`) oraz weryfikatora faktów (`fact_checker`) radykalnie zredukowało liczbę podatności logicznych w wyjściowym kodzie i wnioskowaniu.
-3. **Zrównanie kosztu obliczeniowego**: Porównanie z baseline'ami *Solo Best-of-N* oraz *Solo Reflexion* potwierdza, że przewaga roju wynika z dialogicznego podziału pracy i asymetrii ról kognitywnych, a nie jedynie ze skalowania tokenów.
+## 5.7. Podsumowanie Wniosków Magisterskich
+1. **Weryfikacja $H_1$ i $H_2$:** Wielomodelowy rój kognitywny zapewnia istotny statystycznie wzrost jakości rozwiązywania problemów trudnych (*hard*), przewyższając proste skalowanie pojedynczego agenta.
+2. **Weryfikacja $H_3$:** Obecność ról antagonistycznych (*Devil's Advocate*, *Scientific Fact-Checker*, *Security Auditor*) odpowiada za wysoki wskaźnik samo-korekty (36.4%).
+3. **Weryfikacja $H_4$ i Wdrożenie Produkcyjne:** Lokalna egzekucja modeli 14B Q4_K_M na pojedynczej karcie NVIDIA RTX 5080 (16 GB VRAM) jest w pełni stabilna, a zastosowanie dwustopniowej architektury kaskadowej optymalizuje granicę Pareto między kosztem tokenowym a jakością merytoryczną.

@@ -36,7 +36,7 @@ def process_tools_in_response(response_text: str) -> Tuple[str, float, List[Tool
         if expr_str:
             out, t = evaluate_math_expression(expr_str)
             total_time += t
-            results.append(ToolResult("calc", expr_str, out, t))
+            results.append(ToolResult("calculator", expr_str, out, t))
             combined_output += f"\n[SYSTEM: Wynik kalkulatora matematycznego]:\n{out}\n"
 
     # 3. Web Search: SEARCH: <query>

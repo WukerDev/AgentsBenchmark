@@ -1,6 +1,5 @@
 from __future__ import annotations
-import time
-from typing import Dict, Any, Optional, Callable
+from typing import Dict, Any, Optional, Callable, List
 from src.llm.client import UnifiedLLMClient
 from src.tools.registry import process_tools_in_response
 from src.config import config
@@ -17,16 +16,27 @@ print(2+2)
 Po użyciu narzędzia, system zwróci Ci wynik. Przeanalizuj go i kontynuuj rozumowanie.
 Gdy osiągniesz ostateczną, zweryfikowaną odpowiedź, zakończ wypowiedź słowami 'ZATWIERDZAM WYNIK' i podaj ostateczną konkluzję."""
 
+
 class SoloAgentRunner:
-    def __init__(self, provider: Optional[str] = None, model: Optional[str] = None):
+    def __init__(
+        self,
+        provider: Optional[str] = None,
+        model: Optional[str] = None,
+        temperature: float = 0.3,
+        seed_offset: int = 0
+    ):
         self.provider = provider or config.system.default_provider
         self.model = model or config.models.solo_model.get(self.provider, "qwen2.5:14b")
+        self.temperature = temperature
+        self.seed_offset = seed_offset
         self.client = UnifiedLLMClient(provider=self.provider)
 
     def run(
         self,
         task_query: str,
-        on_turn_callback: Optional[Callable[[int, str, str], None]] = None
+        on_turn_callback: Optional[Callable[[int, str, str], None]] = None,
+        temperature: Optional[float] = None,
+        seed_offset: Optional[int] = None
     ) -> Dict[str, Any]:
         chat_history = f"ZADANIE: {task_query}"
         total_gen_time = 0.0
@@ -37,7 +47,11 @@ class SoloAgentRunner:
         final_answer = ""
         tool_counts: Dict[str, int] = {"python": 0, "calculator": 0, "web_search": 0, "local_docs": 0}
         tool_error_count = 0
+        turns_detail: List[Dict[str, Any]] = []
         max_turns = config.execution.max_solo_turns
+
+        eff_temp = temperature if temperature is not None else self.temperature
+        eff_seed = config.system.seed + (seed_offset if seed_offset is not None else self.seed_offset)
 
         while turn_count < max_turns:
             turn_count += 1
@@ -51,7 +65,8 @@ class SoloAgentRunner:
                 prompt=agent_input,
                 system_prompt=SOLO_SYSTEM_PROMPT,
                 model=self.model,
-                temperature=0.3
+                temperature=eff_temp,
+                seed=eff_seed
             )
 
             total_gen_time += res.generation_time
@@ -66,6 +81,15 @@ class SoloAgentRunner:
                 tool_counts[tr.tool_name] = tool_counts.get(tr.tool_name, 0) + 1
                 if "BŁĄD" in tr.output or "Error" in tr.output or "Traceback" in tr.output:
                     tool_error_count += 1
+
+            turns_detail.append({
+                "turn": turn_count,
+                "role": "Solo ReAct",
+                "text": response_text,
+                "tool_output": tool_output,
+                "tokens": res.tokens,
+                "time": round(res.generation_time + tool_time, 2)
+            })
 
             chat_history += f"\n\n--- Tura {turn_count} (Solo ReAct) ---\n{response_text}"
             if tool_output:
@@ -82,6 +106,7 @@ class SoloAgentRunner:
         return {
             "final_answer": final_answer,
             "turns": turn_count,
+            "turns_detail": turns_detail,
             "generation_time": round(total_gen_time, 2),
             "tool_time": round(total_tool_time, 2),
             "total_time": round(total_gen_time + total_tool_time, 2),

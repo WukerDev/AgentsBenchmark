@@ -1,14 +1,13 @@
 """
 AiAgents Benchmark - Academic Baselines (Compute & Token Parity)
 Implements:
-1. Solo Best-of-N (Self-Consistency with sampling)
+1. Solo Best-of-N (Self-Consistency with independent temperature=0.7 & shifted-seed sampling)
 2. Solo Reflexion (Self-Critique and Revision loop)
 Used to prove whether Multi-Agent Swarm superiority stems from collaborative synergy
 or simply from test-time compute scaling.
 """
 from __future__ import annotations
-import time
-from typing import Dict, Any, List, Optional, Callable
+from typing import Dict, Any, List, Optional
 from src.agents.solo_agent import SoloAgentRunner, SOLO_SYSTEM_PROMPT
 from src.llm.client import UnifiedLLMClient
 from src.config import config
@@ -17,59 +16,85 @@ from src.config import config
 class SoloBestOfNRunner:
     """
     Self-Consistency Baseline (Wang et al., 2022).
-    Generates N independent reasoning paths using temperature sampling (T=0.7),
-    evaluating whether sampling diversity alone matches swarm performance.
+    Generates N independent reasoning paths using temperature sampling (T=0.7)
+    and distinct RNG seeds (seed + i), evaluating whether sampling diversity alone
+    matches multi-agent swarm performance under higher compute budgets.
     """
-    def __init__(self, provider: Optional[str] = None, model: Optional[str] = None, n_samples: int = 3):
+    def __init__(
+        self,
+        provider: Optional[str] = None,
+        model: Optional[str] = None,
+        n_samples: int = 3,
+        sampling_temperature: float = 0.7
+    ):
         self.provider = provider or config.system.default_provider
         self.model = model or config.models.solo_model.get(self.provider, "qwen2.5:14b")
         self.n_samples = n_samples
+        self.sampling_temperature = sampling_temperature
         self.solo_runner = SoloAgentRunner(provider=self.provider, model=self.model)
         self.client = UnifiedLLMClient(provider=self.provider)
 
     def run(self, task_query: str) -> Dict[str, Any]:
         candidates: List[Dict[str, Any]] = []
-        total_time = 0.0
+        total_gen_time = 0.0
+        total_tool_time = 0.0
         total_tokens = 0
         total_cost = 0.0
+        total_turns = 0
+        merged_tools: Dict[str, int] = {"python": 0, "calculator": 0, "web_search": 0, "local_docs": 0}
+        tool_errors = 0
 
         for i in range(self.n_samples):
-            res = self.solo_runner.run(task_query)
+            res = self.solo_runner.run(
+                task_query,
+                temperature=self.sampling_temperature,
+                seed_offset=i * 101
+            )
             candidates.append(res)
-            total_time += res.get("total_time", 0.0)
+            total_gen_time += res.get("generation_time", 0.0)
+            total_tool_time += res.get("tool_time", 0.0)
             total_tokens += res.get("tokens", 0)
             total_cost += res.get("cost", 0.0)
+            total_turns += res.get("turns", 1)
+            tool_errors += res.get("tool_error_count", 0)
+            for tk, tv in res.get("tool_counts", {}).items():
+                merged_tools[tk] = merged_tools.get(tk, 0) + tv
 
-        # Synthesize best answer via consensus/selection prompt
         synthesis_prompt = f"""ZADANIE: {task_query}
 
-Poniżej znajduje się {self.n_samples} niezależnych propozycji rozwiązania tego samego problemu przez pojedynczego agenta:
+Poniżej znajduje się {self.n_samples} niezależnych propozycji rozwiązania tego samego problemu (wygenerowanych przy T={self.sampling_temperature}):
 """
         for idx, cand in enumerate(candidates, 1):
             synthesis_prompt += f"\n--- PROPOZYCJA {idx} ---\n{cand['final_answer']}\n"
 
         synthesis_prompt += """
-Wybierz najbardziej precyzyjną, zweryfikowaną i kompletną odpowiedź. Wyeliminuj ewentualne sprzeczności i halucynacje.
+Wybierz najbardziej precyzyjną, zweryfikowaną i kompletną odpowiedź (zasada większości / spójności dowodu). Wyeliminuj ewentualne sprzeczności i halucynacje.
 Podaj ostateczną, zsyntetyzowaną odpowiedź kończąc słowami 'ZATWIERDZAM WYNIK'."""
 
         synth_res = self.client.generate(
             prompt=synthesis_prompt,
-            system_prompt="Jesteś ekspertem selekcjonującym najlepsze rozwiązanie z wielu niezależnych propozycji.",
+            system_prompt="Jesteś ekspertem selekcjonującym najlepsze rozwiązanie z wielu niezależnych trajektorii wnioskowania (Self-Consistency).",
             model=self.model,
             temperature=0.2
         )
 
-        total_time += synth_res.generation_time
+        total_gen_time += synth_res.generation_time
         total_tokens += synth_res.tokens
         total_cost += synth_res.cost
 
         return {
             "final_answer": synth_res.text,
             "n_samples": self.n_samples,
-            "total_time": round(total_time, 2),
+            "turns": total_turns + 1,
+            "generation_time": round(total_gen_time, 2),
+            "tool_time": round(total_tool_time, 2),
+            "total_time": round(total_gen_time + total_tool_time, 2),
             "tokens": total_tokens,
             "cost": round(total_cost, 4),
-            "candidates": candidates
+            "tool_counts": merged_tools,
+            "tool_error_count": tool_errors,
+            "candidates": candidates,
+            "chat_history": synthesis_prompt + f"\n\n--- SYNTEZA BEST-OF-{self.n_samples} ---\n{synth_res.text}"
         }
 
 
@@ -104,12 +129,12 @@ Działasz jako bezkompromisowy recenzent logiczny i merytoryczny.
 """
         critique_res = self.client.generate(
             prompt=critique_prompt,
-            system_prompt="Jesteś rygorystycznym krytykiem logicznym.",
+            system_prompt="Jesteś rygorystycznym krytykiem logicznym (Self-Reflexion).",
             model=self.model,
             temperature=0.2
         )
 
-        # 3. Revision Phase
+        # 3. Revision Phase (also allows final tool execution if needed)
         revision_prompt = f"""ZADANIE: {task_query}
 
 PIERWOTNA ODPOWIEDŹ:
@@ -128,7 +153,8 @@ Zakończ słowami 'ZATWIERDZAM WYNIK'."""
             temperature=0.2
         )
 
-        total_time = draft_res["total_time"] + critique_res.generation_time + revision_res.generation_time
+        total_gen_time = draft_res["generation_time"] + critique_res.generation_time + revision_res.generation_time
+        total_tool_time = draft_res["tool_time"]
         total_tokens = draft_res["tokens"] + critique_res.tokens + revision_res.tokens
         total_cost = draft_res["cost"] + critique_res.cost + revision_res.cost
 
@@ -136,7 +162,17 @@ Zakończ słowami 'ZATWIERDZAM WYNIK'."""
             "initial_draft": draft_answer,
             "critique": critique_res.text,
             "final_answer": revision_res.text,
-            "total_time": round(total_time, 2),
+            "turns": draft_res.get("turns", 1) + 2,
+            "generation_time": round(total_gen_time, 2),
+            "tool_time": round(total_tool_time, 2),
+            "total_time": round(total_gen_time + total_tool_time, 2),
             "tokens": total_tokens,
-            "cost": round(total_cost, 4)
+            "cost": round(total_cost, 4),
+            "tool_counts": draft_res.get("tool_counts", {}),
+            "tool_error_count": draft_res.get("tool_error_count", 0),
+            "chat_history": (
+                f"{draft_res.get('chat_history', '')}\n\n"
+                f"--- REFLEXION: SAMO-KRYTYKA ---\n{critique_res.text}\n\n"
+                f"--- REFLEXION: KOREKTA KOŃCOWA ---\n{revision_res.text}"
+            )
         }

@@ -17,6 +17,14 @@ export default defineConfig({
     }
   },
   build: {
-    outDir: 'dist'
+    outDir: 'dist',
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-vue': ['vue', 'axios'],
+          'vendor-vuetify': ['vuetify']
+        }
+      }
+    }
   }
 })

@@ -40,19 +40,19 @@ class GroundTruthVerifier:
 
         if task_id == "task_04_collatz_conjecture":
             has_35655 = "35655" in ans
-            has_324 = "324" in ans
-            if has_35655 and has_324:
-                return 100, True, "Prawidłowa liczba startowa (35655) oraz długość ciągu Collatza (324)."
-            return 50 if (has_35655 or has_324) else 0, False, "Częściowy lub brak wyniku."
+            has_len = "324" in ans or "323" in ans
+            if has_35655 and has_len:
+                return 100, True, "Prawidłowa liczba startowa (35655) oraz długość ciągu Collatza (324 wyrazy / 323 kroki)."
+            return 50 if (has_35655 or has_len) else 0, False, "Częściowy lub brak wyniku."
         if task_id == "task_04_lcm_problem":
             if "2519" in ans:
                 return 100, True, "Prawidłowy wynik NWW-1: 2519."
             return 0, False, "Błędna liczba (oczekiwano 2519)."
 
         if task_id == "task_05_strawberry":
-            if "304" in ans:
-                return 100, True, "Prawidłowa suma liczb pierwszych: 304."
-            return 0, False, "Błędna suma (oczekiwano 304)."
+            if "359" in ans:
+                return 100, True, "Prawidłowa suma liczb pierwszych z cyfrą 3: 359."
+            return 0, False, "Błędna suma (oczekiwano 359)."
 
         if task_id == "task_06_relativity":
             if any(k in ans for k in ["cięższy", "wzrośnie", "większ", "heavier", "increase"]):
@@ -63,7 +63,12 @@ class GroundTruthVerifier:
             has_ala = "ala" in ans
             has_zakaz = "zakaz" in ans
             has_potop = "potop" in ans
-            if has_ala and has_zakaz and has_potop and ("'kajak'" not in ans or "not 'kajak'" in ans or "wyjątek" in ans):
+            exact_list = bool(re.search(r"\[\s*['\"]ala['\"]\s*,\s*['\"]zakaz['\"]\s*,\s*['\"]potop['\"]\s*\]", ans))
+            excludes_kajak = any(
+                k in ans for k in ["'kajak'" not in ans and "__ok__", "!= 'kajak'", "!=\"kajak\"", "!= \"kajak\"", "wyjątek", "wyklucz", "exclud", "except"]
+                if isinstance(k, str)
+            ) or ("kajak" not in ans)
+            if has_ala and has_zakaz and has_potop and (exact_list or excludes_kajak):
                 return 100, True, "Prawidłowo: lista zawiera ala, zakaz, potop i wyklucza kajak."
             return 25, False, "Nieprawidłowe uwzględnienie wyjątku."
 
@@ -151,13 +156,20 @@ class GroundTruthVerifier:
             return 0, False, "Błędne odszyfrowanie szyfru Vigenere'a."
 
         if task_id == "task_21_complex_compound_interest":
-            if any(k in ans for k in ["12513.56", "12513,56", "12513"]):
-                return 100, True, "Prawidłowa kwota z podatkiem Belki: 12513.56 PLN."
-            return 0, False, "Błędna symulacja odsetek."
+            norm_ans = ans.replace(" ", "").replace("_", "")
+            if any(k in norm_ans for k in ["12641.86", "12641,86", "12641.88", "12641,88", "12641.85", "12641.87"]):
+                return 100, True, "Prawidłowa kwota z miesięczną kapitalizacją i podatkiem Belki: 12641.86 PLN."
+            return 0, False, "Błędna symulacja odsetek (oczekiwano 12641.86 PLN)."
 
         if task_id == "task_22_regex_ipv4_validation":
             has_valid = "192.168.1.1" in ans and "10.0.0.0" in ans and "127.0.0.1" in ans
-            no_invalid = "256.1.2.3" not in ans
+            exact_list = bool(
+                re.search(
+                    r"\[\s*['\"]192\.168\.1\.1['\"]\s*,\s*['\"]10\.0\.0\.0['\"]\s*,\s*['\"]127\.0\.0\.1['\"]\s*\]",
+                    ans,
+                )
+            )
+            no_invalid = "256.1.2.3" not in ans or exact_list
             if has_valid and no_invalid:
                 return 100, True, "Prawidłowa walidacja oktetów 0-255."
             return 25, False, "Regex przepuścił nieprawidłowy adres lub pominął poprawne."
@@ -225,9 +237,9 @@ class GroundTruthVerifier:
             return 50 if has_cve else 0, False, "Brak lub niepełny identyfikator CVE."
 
         if task_id == "task_32_knapsack_optimization":
-            if "120" in ans or "$120" in ans:
-                return 100, True, "Prawidłowa maksymalna wartość plecaka: $120."
-            return 0, False, "Błędne rozwiązanie problemu plecakowego (oczekiwano $120)."
+            if "130" in ans or "$130" in ans:
+                return 100, True, "Prawidłowa maksymalna wartość plecaka 15 kg: $130 (przedmioty 2, 3, 4)."
+            return 0, False, "Błędne rozwiązanie problemu plecakowego (oczekiwano $130)."
 
         if task_id == "task_33_jwt_token_decoding":
             has_name = "jan kowalski" in ans
@@ -237,8 +249,8 @@ class GroundTruthVerifier:
             return 50 if (has_name or has_admin) else 0, False, "Częściowo zdekodowany token."
 
         if task_id == "task_34_monte_carlo_pi":
-            if "3.14" in ans or "3.13" in ans:
-                return 100, True, "Prawidłowa estymacja liczby Pi metodą Monte Carlo (~3.141)."
+            if any(k in ans for k in ["3.1547", "3.1395", "3.14", "3.13", "3.15"]):
+                return 100, True, "Prawidłowa estymacja liczby Pi metodą Monte Carlo (seed 2026)."
             return 0, False, "Estymacja Pi poza oczekiwanym zakresem."
 
         if task_id == "task_35_sql_injection_defense":

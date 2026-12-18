@@ -8,13 +8,17 @@
 \hline
 Liczebność próby ($N$) & 35 & Liczba zbadanych zadań \\
 Różnica średnich ($\Delta$) & 15.3 pkt & Przewaga roju agentów \\
-Rozmiar efektu (Cohen's $d$) & 0.397 & Efekt ustandaryzowany \\
-Wskaźnik zwycięstw (Win Rate) & 77.1\% & Wygrane zadania Multi \\
-Test t-Studenta (sparowany, $p$-value) & 0.02484 & Istotny: True \\
+Bootstrap 95\% CI dla $\Delta$ ($B=2000$) & [2.73, 27.78] pkt & Przedział nieparametryczny \\
+Test normalności Shapiro-Wilka ($p$-value) & 0.02127 & Normalność różnic: False \\
 Test rang znakowanych Wilcoxona ($p$-value) & 0.00969 & Istotny: True \\
-Zgodność sędziów (Jury Std Dev) & 13.14 pkt & Rozrzut ocen panelu \\
+Test t-Studenta (sparowany, $p$-value) & 0.02484 & Istotny: True \\
+Rozmiar efektu (Cohen's $d$) & 0.397 & Efekt parametryczny \\
+Nieparametryczny rozmiar efektu (Cliff's $\delta$) & 0.456 & średni (medium) \\
+Wskaźnik zwycięstw (Win Rate) & 77.1\% & Wygrane zadania Multi \\
+Zgodność panelu sędziów (Kendall's $W$) & 0.75 & $p = 4e-05$ \\
+Rozrzut ocen sędziów (Jury Std Dev) & 13.14 pkt & Średnie odchylenie 3 modeli \\
 \hline
-\multicolumn{3}{l}{\footnotesize * Poziom istotności $\alpha = 0.05$. Test Wilcoxona odporny na brak normalności rozkładu.} \\
+\multicolumn{3}{l}{\footnotesize * Poziom istotności $\alpha = 0.05$. Test Wilcoxona i $\delta$ Cliffa odporne na brak normalności rozkładu.} \\
 \hline
 \end{tabular}
 \end{table}

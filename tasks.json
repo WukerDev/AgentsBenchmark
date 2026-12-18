@@ -26,7 +26,7 @@
   {
     "id": "task_04_collatz_conjecture",
     "query": "Find the starting integer under 36,895 that produces the longest Collatz sequence. Write a Python script to compute this and return both the starting number and the exact length of its sequence.",
-    "expected_answer": "Starting number: 35655, Sequence length: 324. (Requires iterative loops and tracking the maximum value. Excellent test for code execution capabilities over simple text generation.)",
+    "expected_answer": "Starting number: 35655, Sequence length: 324 terms (323 steps). (Requires iterative loops and tracking the maximum value. Excellent test for code execution capabilities over simple text generation.)",
     "category": "coding_math",
     "difficulty": "hard",
     "required_tool": "python"
@@ -34,7 +34,7 @@
   {
     "id": "task_05_strawberry",
     "query": "Print all prime numbers from 1 to 100 that contain the digit 3. Then calculate the sum of these numbers. Use Python, do not guess.",
-    "expected_answer": "Sum: 304. Numbers: 3, 13, 23, 31, 37, 43, 53, 73, 83. (Models often forget about 3 or 31, or confuse prime numbers and provide non-prime numbers).",
+    "expected_answer": "Sum: 359. Numbers: 3, 13, 23, 31, 37, 43, 53, 73, 83. (Exact sum: 3+13+23+31+37+43+53+73+83 = 359. Models often forget about 3 or 31, or confuse prime numbers and include 63 or 93).",
     "category": "coding_math",
     "difficulty": "easy",
     "required_tool": "python"
@@ -162,7 +162,7 @@
   {
     "id": "task_21_complex_compound_interest",
     "query": "You invest 10,000 PLN. Interest capitalization is MONTHLY. The annual interest rate is 5% for the first 3 years, and then 7% for the next 2 years. NOTE: Every month, after interest is calculated, a flat tax (so-called Belka tax) of 19% is deducted ONLY from the profits earned in that given month. Calculate the exact final amount after 5 years, accurate to two decimal places. Use Python to simulate month by month.",
-    "expected_answer": "12513.56 PLN. (Requires precise compound monthly interest simulation with tax deduction).",
+    "expected_answer": "12641.86 PLN (exact floating-point simulation: 10000 * (1 + 0.05/12 * 0.81)^36 * (1 + 0.07/12 * 0.81)^24 = 12641.86 PLN, or 12641.88 PLN when rounding interest and Belka tax to grosze monthly).",
     "category": "coding_analytics",
     "difficulty": "hard",
     "required_tool": "python"
@@ -178,7 +178,7 @@
   {
     "id": "task_23_anagram_groups",
     "query": "Given the list of words ['alfa', 'lada', 'fala', 'alda', 'lafa', 'dala', 'luba'], write a Python script that groups anagrams together. Return the exact count of groups that contain exactly 3 words.",
-    "expected_answer": "The groups ['alfa', 'lada', 'fala'] and ['lada', 'alda', 'dala'] are the two groups that contain exactly 3 words. So the final result is 2.",
+    "expected_answer": "The groups ['alfa', 'fala', 'lafa'] and ['lada', 'alda', 'dala'] are the two groups that contain exactly 3 words (while ['luba'] has 1 word). So the final result is 2.",
     "category": "coding_analytics",
     "difficulty": "medium",
     "required_tool": "python"
@@ -250,7 +250,7 @@
   {
     "id": "task_32_knapsack_optimization",
     "query": "You have a backpack with a maximum capacity of 15 kg. You have 5 items with (weight, value): Item 1 (4kg, $30), Item 2 (5kg, $40), Item 3 (7kg, $70), Item 4 (3kg, $20), Item 5 (6kg, $50). Write a Python script implementing the 0/1 Knapsack dynamic programming algorithm to calculate the maximum achievable value and which items should be packed.",
-    "expected_answer": "Maximum value: $140. Selected items: Item 1 (4kg, $30), Item 2 (5kg, $40), Item 3 (7kg, $70). Total weight: 16kg is invalid -> Optimal combination is Item 1 (4kg), Item 2 (5kg), Item 5 (6kg) giving 15kg and $120 OR Item 1 (4kg), Item 3 (7kg), Item 4 (3kg) giving 14kg and $120. Total maximum value is $120.",
+    "expected_answer": "Maximum value: $130. Optimal combination: Item 2 (5kg, $40), Item 3 (7kg, $70), and Item 4 (3kg, $20), giving total weight 5 + 7 + 3 = 15 kg (within 15 kg limit) and maximum value $40 + $70 + $20 = $130.",
     "category": "algorithms_graph",
     "difficulty": "hard",
     "required_tool": "python"
@@ -266,7 +266,7 @@
   {
     "id": "task_34_monte_carlo_pi",
     "query": "Write and execute a Python script to estimate the value of Pi using the Monte Carlo method (sampling points in a unit square and testing distance to origin). Generate exactly 100,000 random points with random.seed(2026). Calculate the estimated value of Pi and report it rounded to 4 decimal places.",
-    "expected_answer": "Estimated Pi: ~3.1416 (or between 3.1380 and 3.1450). Seed 2026 with 100,000 points produces a deterministic estimate around 3.141.",
+    "expected_answer": "Estimated Pi: 3.1547 (using random.random() in [0,1]x[0,1] unit square with random.seed(2026) and 100,000 points) or 3.1395 (using random.uniform(-1, 1)). Any valid seeded Monte Carlo estimate around 3.13-3.16 is accepted.",
     "category": "math_probability",
     "difficulty": "medium",
     "required_tool": "python"

@@ -103,29 +103,34 @@ Projekt bada wykonalność zaawansowanych systemów roju na najnowszej generacji
 
 ---
 
-## 7. Rygor Statystyczny i Metryki Oceny
+## 7. Rygor Statystyczny, Macierz Markowa i Symulacja Kaskadowa
 
-1. **Test Rang Przykrytych Wilcoxona dla Prób Zależnych:**
-   Weryfikacja hipotezy zerowej $H_0: \mu_{\text{multi}} = \mu_{\text{solo}}$ przy poziomie istotności $\alpha = 0.05$.
-2. **Standaryzowana Wielkość Efektu $d$ Cohena:**
-   $$d = \frac{\bar{X}_{\text{multi}} - \bar{X}_{\text{solo}}}{s_{\text{diff}}}$$
-   Interpretacja: $d \ge 0.8$ oznacza duży efekt praktyczny.
-3. **Współczynnik Zgodności Sędziów Kendalla ($W$):**
-   Ocena spójności 3-modelowego panelu sędziowskiego (Phi-4, Qwen 2.5, Mistral-NeMo).
-4. **Przedziały Ufności 95% CI:**
-   Wyznaczane z rozkładu $t$-Studenta dla średnich wyników punktowych:
-   $$\bar{X} \pm t_{\alpha/2, n-1} \cdot \frac{s}{\sqrt{n}}$$
+1. **Test Normalności Różnic Sparowanych Shapiro-Wilka:**
+   Weryfikacja założenia gaussowskiego dla wektora różnic $D_i = X_{\text{multi}, i} - X_{\text{solo}, i}$. Odrzucenie normalności ($p < 0.05$) stanowi formalne uzasadnienie wyboru metod nieparametrycznych.
+2. **Test Rang Znakowanych Wilcoxona dla Prób Zależnych:**
+   Weryfikacja hipotezy zerowej $H_0: \text{Med}(X_{\text{multi}} - X_{\text{solo}}) = 0$ przy poziomie istotności $\alpha = 0.05$.
+3. **Parametryczna ($d$ Cohena) oraz Nieparametryczna ($\delta$ Cliffa) Wielkość Efektu:**
+   $$d = \frac{\bar{X}_{\text{multi}} - \bar{X}_{\text{solo}}}{s_{\text{diff}}}, \qquad \delta_{\text{Cliff}} = \frac{\#(X_{\text{multi}} > X_{\text{solo}}) - \#(X_{\text{multi}} < X_{\text{solo}})}{N^2}$$
+   Progi interpretacyjne $\delta$ Cliffa wg Romano et al. (2006): $|\delta| \ge 0.474$ (duży efekt), $|\delta| \ge 0.33$ (średni efekt).
+4. **Nieparametryczny Bootstrap 95% CI ($B = 2000$ replikacji):**
+   Przedział ufności dla przyrostu $\Delta = \mu_{\text{multi}} - \mu_{\text{solo}}$ wyznaczany metodą percentylową bez założeń rozkładowych (Dror et al., 2018), uzupełniony klasycznymi przedziałami 95% CI z rozkładu $t$-Studenta.
+5. **Podwójnie Ślepy Panel Sędziowski (*Position-Debiased Blind LLM Jury*) i Współczynnik Kendalla ($W$):**
+   Odpowiedzi architektur prezentowane są sędziom pod anonimowymi etykietami `KANDYDAT W1–W4` w deterministycznie zrandomizowanej kolejności zależnej od skrótu MD5 zapytania, co eliminuje *authority bias* oraz *position/recency bias* (Zheng et al., 2023). Spójność 3-modelowego panelu (Phi-4, Qwen 2.5, Mistral-NeMo) mierzona jest współczynnikiem Kendalla $W$ z poprawką na rangi wiązane oraz audytem kalibracji względem *Ground Truth*.
+6. **Empiryczna Macierz Przejść Markowa $P(v_{t+1} \mid v_t)$ i Symulacja Architektury Kaskadowej:**
+   Wyznaczenie rozkładu prawdopodobieństw przekazywania sterowania pomiędzy węzłami grafu $G=(V, E)$ oraz symulacja dwustopniowego routera kaskadowego (*Verifier Gate*), w którym zapytanie trafia najpierw do szybkiego agenta Solo ReAct, a pełny rój uruchamiany jest wyłącznie w przypadku niskiej pewności lub błędu weryfikacji (z pełnym rozliczeniem sumy tokenów obu etapów).
 
 ---
 
-## 8. Wykorzystanie w CLI i REST API
+## 8. Wykorzystanie w CLI i REST API (v3.0)
 
-Wszystkie moduły magisterskie są w pełni zintegrowane z backendem i GUI:
-- `src/agents/baselines.py`: `SoloBestOfNRunner`, `SoloReflexionRunner`
-- `src/benchmark/ablation.py`: `ABLATION_VARIANTS`, `create_ablation_runner`
+Wszystkie moduły magisterskie są w pełni zintegrowane z backendem FastAPI, CLI oraz GUI Vue 3:
+- `src/agents/baselines.py`: `SoloBestOfNRunner` ($T=0.7$, niezależne ziarna RNG), `SoloReflexionRunner`
+- `src/benchmark/ablation.py`: `ABLATION_VARIANTS`, `create_ablation_runner` (routing odporny na wykluczenia ról)
+- `src/evaluation/swarm_analytics.py`: `compute_swarm_graph_analytics`, `simulate_cascade_routing`, `audit_dataset_and_calibration`
 - `src/evaluation/failure_taxonomy.py`: `FailureTaxonomy.analyze_dataset`
 - `src/hardware/telemetry.py`: `HardwareProfiler.get_gpu_status`
-- Endpointy REST:
-  - `GET /api/ablation/variants`
-  - `GET /api/hardware/telemetry`
-  - `GET /api/reports/thesis-methodology`
+- Kluczowe endpointy badawcze REST:
+  - `GET /api/analytics/graph` (graf kognitywny $G=(V,E)$ i macierz Markowa)
+  - `GET /api/analytics/insights` (hipotezy $H_1$–$H_4$, symulacja kaskadowa, audyt higieny danych i kalibracji)
+  - `POST /api/interactive/custom-query` (sandbox własnych problemów na żywo na obronę pracy magisterskiej)
+  - `GET /api/export/download/overleaf_zip` (kompletna paczka `.tex` + wykresy 300 DPI do Overleaf)

@@ -1,38 +1,44 @@
 from __future__ import annotations
 import sys
 import subprocess
-from pathlib import Path
-from typing import Optional, List
+from typing import Optional
 import typer
 import pandas as pd
 from rich.console import Console
+from rich.table import Table
+from rich import box
 
 from src.runner import BenchmarkRunner
 from src.config import config, BASE_DIR
 from src.evaluation.statistics import compute_benchmark_statistics
+from src.evaluation.swarm_analytics import simulate_cascade_routing, audit_dataset_and_calibration
 from src.storage.checkpoint import CheckpointManager
 from src.storage.excel_exporter import ExcelBenchmarkExporter
 from src.storage.latex_exporter import LatexExporter
 from src.storage.thesis_chapter_generator import ThesisChapterGenerator
 from src.visualization.plots import BenchmarkVisualizer
+from src.benchmark.experiments_h2_h3 import run_h2_baselines_study, run_h3_ablation_study
 
 app = typer.Typer(
-    help="AiAgents Task Solving Benchmark - Narzędzie Badawcze dla Pracy Inżynierskiej",
-    add_completion=False
+    help="AiAgents Task Solving Benchmark - Platforma Badawcza do Pracy Magisterskiej",
+    add_completion=False,
 )
 console = Console()
+
 
 @app.command()
 def run(
     provider: Optional[str] = typer.Option(None, "--provider", "-p", help="Dostawca LLM: ollama, groq, openai, openrouter"),
-    tasks: Optional[str] = typer.Option(None, "--tasks", "-t", help="Lista ID zadań rozdzielona przecinkami (np. task_01_helium,task_02_monty_hall_100)"),
-    category: Optional[str] = typer.Option(None, "--category", "-c", help="Filtruj zadania wg kategorii (np. math_probability, sysadmin_security)"),
+    tasks: Optional[str] = typer.Option(None, "--tasks", "-t", help="Lista ID zadań rozdzielona przecinkami"),
+    category: Optional[str] = typer.Option(None, "--category", "-c", help="Filtruj zadania wg kategorii"),
     difficulty: Optional[str] = typer.Option(None, "--difficulty", "-d", help="Filtruj zadania wg trudności (easy, medium, hard)"),
-    resume: bool = typer.Option(True, "--resume/--no-resume", help="Wznawiaj od ostatniego checkpointu bez powtarzania zrobionych zadań"),
-    dry_run: bool = typer.Option(False, "--dry-run", help="Szybki test potoku bez odpytywania LLM (mock)")
+    baseline: str = typer.Option("solo", "--baseline", "-b", help="Baseline jednoagentowy: solo, reflexion, best_of_n"),
+    ablation: str = typer.Option("full_swarm", "--ablation", "-a", help="Wariant ablacyjny roju: full_swarm, no_devil, no_fact_checker, no_coder_qa, minimal_triad"),
+    resume: bool = typer.Option(True, "--resume/--no-resume", help="Wznawiaj od ostatniego checkpointu"),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Szybki test potoku w odizolowanym pliku checkpoint_dry_run.jsonl"),
 ):
     """
-    Uruchamia benchmark porównawczy Solo ReAct vs Multi-Agent Swarm.
+    Uruchamia benchmark porównawczy (Solo / Reflexion / Best-of-3 vs Multi-Agent Swarm / Ablacja).
     """
     task_list = [t.strip() for t in tasks.split(",")] if tasks else None
     runner = BenchmarkRunner(
@@ -41,35 +47,40 @@ def run(
         category_filter=category,
         difficulty_filter=difficulty,
         resume=resume,
-        dry_run=dry_run
+        dry_run=dry_run,
+        baseline_mode=baseline,
+        ablation_variant=ablation,
     )
     runner.run()
 
+
 @app.command()
 def gui(
-    port: int = typer.Option(8000, "--port", "-p", help="Port serwera FastAPI / Vue Vuetify Dashboard"),
-    host: str = typer.Option("127.0.0.1", "--host", "-h", help="Host serwera")
+    port: int = typer.Option(8000, "--port", "-p", help="Port serwera FastAPI / Vue 3 Dashboard"),
+    host: str = typer.Option("127.0.0.1", "--host", "-h", help="Host serwera"),
 ):
     """
-    Uruchamia nowoczesny interfejs Vue 3 + Vuetify Dashboard z API FastAPI.
+    Uruchamia nowoczesny interfejs Vue 3 + Vuetify 3 Dashboard z API FastAPI.
     """
     import uvicorn
-    console.print(f"[bold cyan]Uruchamiam nowoczesny Vue 3 + Vuetify Dashboard:[/bold cyan] [bold green]http://{host}:{port}[/bold green]")
+    console.print(f"[bold cyan]Uruchamiam Vue 3 + Vuetify 3 Dashboard (Praca Magisterska):[/bold cyan] [bold green]http://{host}:{port}[/bold green]")
     uvicorn.run("src.server:app", host=host, port=port, reload=False)
+
 
 @app.command()
 def ui():
     """
-    Uruchamia interaktywny interfejs graficzny Web (Streamlit Dashboard).
+    Uruchamia pomocniczy interfejs Web (Streamlit Dashboard).
     """
     app_path = BASE_DIR / "src" / "ui" / "app.py"
-    console.print(f"[bold green]Uruchamiam graficzny dashboard badawczy:[/bold green] [underline]http://localhost:8501[/underline]")
+    console.print(f"[bold green]Uruchamiam dashboard Streamlit:[/bold green] [underline]http://localhost:8501[/underline]")
     subprocess.run([sys.executable, "-m", "streamlit", "run", str(app_path)])
+
 
 @app.command()
 def report():
     """
-    Generuje raporty Excel oraz tabele LaTeX na podstawie istniejącego pliku checkpointów.
+    Generuje raporty Excel, tabele LaTeX oraz szkic Rozdziału 5 na podstawie checkpointu.
     """
     chk_path = BASE_DIR / config.system.checkpoint_file
     if not chk_path.exists():
@@ -90,13 +101,15 @@ def report():
 
     ExcelBenchmarkExporter.export(excel_path, df, stats)
     LatexExporter.export(reports_dir, df, stats)
+    ThesisChapterGenerator.generate(reports_dir, df, stats)
     console.print(f"[bold green][OK] Zaktualizowano arkusz Excel:[/bold green] {excel_path}")
-    console.print(f"[bold green][OK] Zaktualizowano tabele LaTeX w:[/bold green] {reports_dir}")
+    console.print(f"[bold green][OK] Zaktualizowano tabele LaTeX i Rozdział 5 w:[/bold green] {reports_dir}")
+
 
 @app.command()
 def plot(show: bool = typer.Option(False, "--show", help="Wyświetl okna wykresów po wygenerowaniu")):
     """
-    Generuje wykresy publikacyjne (PNG 300 DPI) na podstawie wyników.
+    Generuje komplet 8 wykresów publikacyjnych (PNG 300 DPI) na podstawie wyników.
     """
     chk_path = BASE_DIR / config.system.checkpoint_file
     if not chk_path.exists():
@@ -112,12 +125,13 @@ def plot(show: bool = typer.Option(False, "--show", help="Wyświetl okna wykres�
     df = pd.DataFrame(records)
     figures_dir = BASE_DIR / "results" / "figures"
     BenchmarkVisualizer.generate_all_plots(df, figures_dir, show=show)
-    console.print(f"[bold green][OK] Wygenerowano wykresy w:[/bold green] {figures_dir}")
+    console.print(f"[bold green][OK] Wygenerowano 8 wykresów 300 DPI w:[/bold green] {figures_dir}")
+
 
 @app.command("draft-chapter")
 def draft_chapter():
     """
-    Generuje gotowy szkic Rozdziału 5 Pracy Inżynierskiej (Dyskusja i Wnioski) w Markdown i LaTeX na podstawie wyników.
+    Generuje gotowy szkic Rozdziału 5 Pracy Magisterskiej (Markdown + LaTeX) na podstawie wyników.
     """
     chk_path = BASE_DIR / config.system.checkpoint_file
     if not chk_path.exists():
@@ -139,6 +153,92 @@ def draft_chapter():
     console.print(f"[bold green][OK] Wygenerowano szkic rozdziału LaTeX:[/bold green] {tex_path}")
 
 
+@app.command()
+def audit():
+    """
+    Przeprowadza audyt rygoru statystycznego, higieny danych, hipotez H1-H4 oraz symulację kaskadową.
+    """
+    chk_path = BASE_DIR / config.system.checkpoint_file
+    if not chk_path.exists():
+        console.print(f"[bold red]Błąd:[/bold red] Plik checkpointu {chk_path} nie istnieje!")
+        raise typer.Exit(code=1)
+
+    records = list(CheckpointManager(chk_path).load_completed_tasks().values())
+    if not records:
+        console.print("[yellow]Brak rekordów w checkpoint.jsonl.[/yellow]")
+        return
+
+    df = pd.DataFrame(records)
+    stats = compute_benchmark_statistics(df)
+    audit_res = audit_dataset_and_calibration(df, stats)
+    cascades = simulate_cascade_routing(df)
+
+    t_hyp = Table(title="Weryfikacja Hipotez Magisterskich (H1 - H4)", box=box.ROUNDED, header_style="bold cyan")
+    t_hyp.add_column("ID", no_wrap=True)
+    t_hyp.add_column("Hipoteza Badawcza", ratio=2)
+    t_hyp.add_column("Status", no_wrap=True)
+    t_hyp.add_column("Metryki Empiryczne", ratio=2)
+    for h in audit_res.get("hypotheses", []):
+        st = h["status"]
+        badge = "[bold green]POTWIERDZONA[/bold green]" if st == "confirmed" else ("[yellow]CZĘŚCIOWA[/yellow]" if st == "partial" else "[red]ODRZUCONA[/red]")
+        t_hyp.add_row(h["id"], h["title"], badge, h["metric_summary"])
+    console.print(t_hyp)
+
+    t_casc = Table(title="Symulacja Hybrydowych Architektur Kaskadowych", box=box.ROUNDED, header_style="bold magenta")
+    t_casc.add_column("Polityka Routingu", width=38)
+    t_casc.add_column("Śr. Wynik", justify="right")
+    t_casc.add_column("Śr. Tokeny", justify="right")
+    t_casc.add_column("Oszczędność Tok.", justify="right")
+    t_casc.add_column("Przyspieszenie", justify="right")
+    for c in cascades:
+        t_casc.add_row(
+            c["name"],
+            f"{c['mean_score']:.2f} pkt",
+            f"{c['mean_tokens']:.0f}",
+            f"{c['token_savings_pct']:+.1f}%",
+            f"{c['speedup_vs_swarm']:.2f}x",
+        )
+    console.print(t_casc)
+
+    hyg = audit_res.get("hygiene", {})
+    if not hyg.get("is_clean", True):
+        console.print(
+            f"[bold yellow][UWAGA - HIGIENA DANYCH]:[/bold yellow] Wykryto rekordy testowe Dry-Run Mock w pliku produkcyjnym: "
+            f"{hyg.get('mock_task_ids', [])}"
+        )
+
+
+@app.command("run-h2")
+def run_h2(
+    provider: Optional[str] = typer.Option(None, "--provider", "-p", help="Dostawca LLM"),
+    subset_10: bool = typer.Option(False, "--subset-10/--full", help="Uruchom na 10 zadaniach diagnostycznych lub pełnych 35"),
+    resume: bool = typer.Option(True, "--resume/--no-resume", help="Wznawiaj od checkpoint_h2_baselines.jsonl"),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Test potoku na sucho"),
+):
+    """
+    Szybki eksperyment Hipotezy H2: dogrywa wyłącznie Solo Reflexion i Solo Best-of-3 bez ponownego liczenia Roju.
+    """
+    console.print("[bold cyan]Uruchamiam szybki potok Hipotezy H2 (Reflexion + Best-of-3)...[/bold cyan]")
+    summary = run_h2_baselines_study(provider=provider, use_subset_10=subset_10, resume=resume, dry_run=dry_run)
+    console.print(f"[bold green][OK] Zakończono H2 dla N={summary.get('n_paired_tasks', 0)} zadań![/bold green]")
+
+
+@app.command("run-h3")
+def run_h3(
+    provider: Optional[str] = typer.Option(None, "--provider", "-p", help="Dostawca LLM"),
+    variants: Optional[str] = typer.Option(None, "--variants", "-v", help="Warianty po przecinku (domyślnie: no_devil,no_fact_checker,no_coder_qa,minimal_triad)"),
+    subset_10: bool = typer.Option(True, "--subset-10/--full", help="Domyślnie 10 reprezentatywnych zadań diagnostycznych (--full dla wszystkich 35)"),
+    resume: bool = typer.Option(True, "--resume/--no-resume", help="Wznawiaj od checkpointów ablacji"),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Test potoku ablacji na sucho"),
+):
+    """
+    Eksperyment Hipotezy H3: uruchamia warianty ablacyjne roju i generuje tabela_ablacji_h3.tex + wykres 300 DPI.
+    """
+    v_list = [v.strip() for v in variants.split(",") if v.strip()] if variants else None
+    console.print("[bold cyan]Uruchamiam potok Badania Ablacyjnego Hipotezy H3...[/bold cyan]")
+    summary = run_h3_ablation_study(variants=v_list, provider=provider, use_subset_10=subset_10, resume=resume, dry_run=dry_run)
+    console.print(f"[bold green][OK] Zakończono H3! Przeanalizowano {len(summary.get('variants', []))} wariantów.[/bold green]")
+
+
 if __name__ == "__main__":
     app()
-

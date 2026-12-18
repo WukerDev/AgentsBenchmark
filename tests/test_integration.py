@@ -1,7 +1,8 @@
 from __future__ import annotations
+import io
+import zipfile
 from pathlib import Path
 import pandas as pd
-import pytest
 from fastapi.testclient import TestClient
 
 from src.server import app
@@ -71,12 +72,51 @@ class TestAPIEndpoints:
         figures = response.json()
         assert isinstance(figures, list)
 
-    def test_get_reports_chapter(self):
+    def test_get_reports_chapter_and_latex(self):
         response = client.get("/api/reports/chapter")
         assert response.status_code == 200
         data = response.json()
         assert "content" in data
         assert len(data["content"]) > 0
+
+        res_tex = client.get("/api/reports/chapter-latex")
+        assert res_tex.status_code == 200
+        assert "content" in res_tex.json()
+
+        res_tables = client.get("/api/reports/latex-tables")
+        assert res_tables.status_code == 200
+        assert isinstance(res_tables.json(), list)
+
+    def test_get_analytics_graph_and_insights(self):
+        res_graph = client.get("/api/analytics/graph")
+        assert res_graph.status_code == 200
+        g_data = res_graph.json()
+        assert "nodes" in g_data
+        assert "edges" in g_data
+        assert "matrix_probs" in g_data
+        assert "topology" in g_data
+
+        res_ins = client.get("/api/analytics/insights")
+        assert res_ins.status_code == 200
+        i_data = res_ins.json()
+        assert "statistics" in i_data
+        assert "cascade_simulation" in i_data
+        assert "audit" in i_data
+
+    def test_export_downloads_overleaf_zip_and_csv(self):
+        res_zip = client.get("/api/export/download/overleaf_zip")
+        assert res_zip.status_code == 200
+        assert res_zip.headers["content-type"] == "application/zip"
+        zf = zipfile.ZipFile(io.BytesIO(res_zip.content))
+        names = zf.namelist()
+        assert any(n.endswith(".md") or n.endswith(".tex") for n in names)
+
+        res_bad = client.get("/api/export/download/unknown_format")
+        assert res_bad.status_code == 400
+
+    def test_custom_query_validation_empty(self):
+        res = client.post("/api/interactive/custom-query", json={"query": "   "})
+        assert res.status_code == 400
 
     def test_get_ollama_models(self):
         response = client.get("/api/ollama/models")
@@ -119,6 +159,15 @@ class TestAPIEndpoints:
         assert "no_devil" in data
         assert "minimal_triad" in data
 
+    def test_get_h2_h3_experiments_summary(self):
+        response = client.get("/api/experiments/h2-h3")
+        assert response.status_code == 200
+        data = response.json()
+        assert "diagnostic_subset_10" in data
+        assert len(data["diagnostic_subset_10"]) == 10
+        assert "h2_baselines" in data
+        assert "h3_ablation" in data
+
     def test_get_hardware_telemetry(self):
         response = client.get("/api/hardware/telemetry")
         assert response.status_code == 200
@@ -147,7 +196,9 @@ class TestReportingExporters:
                 "solo_time": 20.4,
                 "multi_time": 148.7,
                 "solo_tokens": 798,
-                "multi_tokens": 16949
+                "multi_tokens": 16949,
+                "solo_cost_usd": 0.002,
+                "multi_cost_usd": 0.031,
             }
         ])
         dummy_stats = {
@@ -156,14 +207,17 @@ class TestReportingExporters:
             "multi_mean": 100.0,
             "score_delta": 8.3,
             "cohens_d": 0.0,
+            "cliffs_delta": 1.0,
+            "cliffs_delta_label": "duży (large)",
             "failure_taxonomy": {"total_tasks": 1, "success_rate": 100.0, "breakdown": []},
             "solo_ci": {"mean": 91.7, "std": 0.0, "margin": 0.0, "ci_lower": 91.7, "ci_upper": 91.7},
-            "multi_ci": {"mean": 100.0, "std": 0.0, "margin": 0.0, "ci_lower": 100.0, "ci_upper": 100.0}
+            "multi_ci": {"mean": 100.0, "std": 0.0, "margin": 0.0, "ci_lower": 100.0, "ci_upper": 100.0},
         }
         LatexExporter.export(tmp_path, dummy_df, dummy_stats)
         assert (tmp_path / "tabela_wynikow.tex").exists()
         assert (tmp_path / "tabela_taksonomii_bledow.tex").exists()
         assert (tmp_path / "tabela_przedzialow_ufnosci.tex").exists()
+        assert (tmp_path / "tabela_architektury_kaskadowej.tex").exists()
 
     def test_html_reporter(self, tmp_path: Path):
         output_file = tmp_path / "task_report.html"
@@ -178,7 +232,7 @@ class TestReportingExporters:
             expected="Test expected",
             solo_res=solo_res,
             group_res=group_res,
-            scores=scores
+            scores=scores,
         )
         assert output_file.exists()
         html = output_file.read_text(encoding="utf-8")
