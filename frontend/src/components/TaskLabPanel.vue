@@ -362,7 +362,7 @@
               <div class="d-flex flex-wrap ga-3 text-caption text-medium-emphasis mb-3">
                 <span>⏱️ Czas: <strong>{{ taskResult.multi?.time }}s</strong></span>
                 <span>🔤 Tokeny: <strong>{{ taskResult.multi?.tokens }}</strong></span>
-                <span>🔄 Tury: <strong>{{ taskResult.multi?.turns?.length || 0 }}</strong></span>
+                <span>🔄 Tury: <strong>{{ trajectorySteps.length || taskResult.multi?.turns?.length || 0 }}</strong></span>
                 <span v-if="taskResult.multi?.gt_score != null">
                   🎯 Ground Truth: <strong>{{ taskResult.multi.gt_score }}/100</strong>
                 </span>
