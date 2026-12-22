@@ -125,9 +125,6 @@ def report():
 
 @app.command()
 def plot(show: bool = typer.Option(False, "--show", help="Wyświetl okna wykresów po wygenerowaniu")):
-    """
-    Generuje komplet 8 wykresów publikacyjnych (PNG 300 DPI) na podstawie wyników.
-    """
     chk_path = BASE_DIR / config.system.checkpoint_file
     if not chk_path.exists():
         console.print(f"[bold red]Błąd:[/bold red] Plik checkpointu {chk_path} nie istnieje!")
@@ -140,9 +137,21 @@ def plot(show: bool = typer.Option(False, "--show", help="Wyświetl okna wykres�
         return
 
     df = pd.DataFrame(records)
+    h2_df, h3_df = load_h2_h3_dataframes()
     figures_dir = BASE_DIR / "results" / "figures"
-    BenchmarkVisualizer.generate_all_plots(df, figures_dir, show=show)
-    console.print(f"[bold green][OK] Wygenerowano 8 wykresów 300 DPI w:[/bold green] {figures_dir}")
+    BenchmarkVisualizer.generate_all_plots(df, figures_dir, show=show, h2_df=h2_df, h3_df=h3_df)
+    console.print(f"[bold green][OK] Wygenerowano komplet wykresów 300 DPI w:[/bold green] {figures_dir}")
+
+
+def load_h2_h3_dataframes() -> tuple[Optional[pd.DataFrame], Optional[pd.DataFrame]]:
+    excel_path = BASE_DIR / config.system.excel_output
+    if not excel_path.exists():
+        return None, None
+
+    excel_file = pd.ExcelFile(excel_path)
+    h2_df = pd.read_excel(excel_file, sheet_name="Hipoteza_H2_Baselines") if "Hipoteza_H2_Baselines" in excel_file.sheet_names else None
+    h3_df = pd.read_excel(excel_file, sheet_name="Hipoteza_H3_Ablacja") if "Hipoteza_H3_Ablacja" in excel_file.sheet_names else None
+    return h2_df, h3_df
 
 
 @app.command("draft-chapter")
