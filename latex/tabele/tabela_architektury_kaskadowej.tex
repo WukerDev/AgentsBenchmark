@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Symulacja hybrydowych architektur kaskadowych (kompromis Jakość -- Koszt Tokenów)}
+\label{tab:architektura_kaskadowa}
+\begin{tabular}{lccccc}
+\hline
+\textbf{Polityka Routingu} & \textbf{Średni Wynik} & \textbf{Śr. Tokeny} & \textbf{Oszczędność Tok.} & \textbf{Śr. Czas} & \textbf{Udział Roju} \\
+\hline
+100\% Solo ReAct & 72.86 & 1699 & +87.8\% & 15.3s & 0.0\% \\
+Kaskada Trudnościowa (Hard $\rightarrow$ Swarm) & 79.05 & 4805 & +65.6\% & 31.1s & 22.9\% \\
+Kaskada Adaptacyjna (Med+Hard $\rightarrow$ Swarm) & 86.19 & 11688 & +16.4\% & 64.5s & 71.4\% \\
+Kaskada Dwustopniowa (Verifier Gate) & 91.19 & 6775 & +51.6\% & 42.4s & 42.9\% \\
+100\% Multi-Agent Swarm & 88.33 & 13983 & +0.0\% & 77.9s & 100.0\% \\
+\hline
+\end{tabular}
+\end{table}

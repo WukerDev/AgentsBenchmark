@@ -1,0 +1,69 @@
+\section{Wprowadzenie}
+
+Współczesna inżynieria oprogramowania oraz dziedzina sztucznej inteligencji przechodzą fundamentalną transformację napędzaną przez rozwój wielkich modeli językowych (ang. \textit{Large Language Models}, LLM). Modele oparte na architekturze \textit{Transformer} \cite{vaswani2017attention} wykazały bezprecedensową skuteczność w zadaniach rozumienia języka naturalnego, syntezy kodu źródłowego, wnioskowania logicznego oraz analizy złożonych struktur danych. Przez ostatnie lata dominującym paradygmatem rozwoju tych systemów było podejście monolityczne, opierające się na prawach skalowania (ang. \textit{scaling laws}). Zakładają one, że zwiększanie liczby parametrów modelu, rozmiaru zbiorów treningowych oraz budżetu obliczeniowego prowadzi wprost do wzrostu zdolności poznawczych i predykcyjnych systemu.
+
+Podejście to napotyka jednak na istotne bariery technologiczne, ekonomiczne oraz architektoniczne. Wraz ze wzrostem skali pojedynczego modelu rośnie nieliniowo zapotrzebowanie na pamięć wideo (VRAM), zużycie energii oraz czas potrzebny na wygenerowanie pojedynczego tokenu odpowiedzi (latencja inferencji). W odpowiedzi na te ograniczenia w literaturze przedmiotu coraz większą uwagę poświęca się paradygmatowi systemów wieloagentowych (ang. \textit{Multi-Agent Systems}, MAS), w których problem nie jest rozwiązywany przez jeden gigantyczny model w pojedynczym przebiegu, lecz przez zespół współpracujących ze sobą, często mniejszych lub wyspecjalizowanych jednostek agentowych. Niniejsza praca magisterska wpisuje się w ten nurt badawczy, analizując empirycznie zjawisko inteligencji kolektywnej oraz rzeczywisty koszt obliczeniowy związany z orkiestracją wieloagentową.
+
+\subsection{Motywacja}
+
+Główną motywacją do podjęcia tematu niniejszej pracy jest wyraźny dysonans pomiędzy obietnicami teoretycznymi dotyczącymi wieloagentowych systemów LLM a realiami ich wdrażania w środowiskach o ograniczonych zasobach sprzętowych (np. w infrastrukturze lokalnej typu \textit{on-premise}).
+
+W klasycznym ujęciu inżynieryjnym deweloperzy stają przed dylematem wyboru odpowiedniej architektury inferencyjnej:
+\begin{enumerate}
+    \item \textbf{Zastosowanie pojedynczego modelu wielkoskalowego (klasy \textit{frontier})} -- rozwiązanie to zapewnia wysoką jakość predykcji już w pierwszej próbie (ang. \textit{zero-shot} / \textit{single-turn}), jednak wiąże się z wysokimi kosztami utrzymania infrastruktury, dużym opóźnieniem czasowym lub koniecznością przesyłania wrażliwych danych do zewnętrznych dostawców chmurowych.
+    \item \textbf{Wykorzystanie mniejszych, lokalnych modeli otwartoźródłowych (ang. \textit{open-weights})} -- modele o liczbie parametrów rzędu kilku lub kilkunastu miliardów mogą być efektywnie uruchamiane na konsumenckich lub pojedynczych serwerowych kartach graficznych (np. za pośrednictwem środowiska \textit{Ollama}). Pojedynczo wykazują one jednak większą podatność na halucynacje, błędy logiczne w zadaniach wieloetapowych oraz trudności z utrzymaniem złożonych ograniczeń instrukcji (ang. \textit{instruction following}).
+\end{enumerate}
+
+Inspiracją do przeprowadzenia badań było pytanie, czy -- analogicznie do zespołów ludzkich ekspertów -- grupa mniejszych, niedoskonałych modeli językowych połączonych odpowiednim protokołem komunikacyjnym (wieloturową debatą, wzajemną krytyką i weryfikacją) potrafi wygenerować zjawisko \textbf{inteligencji kolektywnej} (efekt synergii). W takim układzie błąd popełniony przez jednego agenta może zostać wychwycony i skorygowany przez innego uczestnika dyskusji w kolejnej turze interakcji \cite{du2023debate}.
+
+Jednocześnie w dotychczasowych publikacjach naukowych promujących podejścia wieloagentowe często pomijany jest problem \textbf{eksplozji kosztu obliczeniowego}. Każda kolejna tura debaty oraz każdy dodatkowy agent w grupie oznaczają konieczność wielokrotnego przetwarzania rosnącego okna kontekstowego, co drastycznie zwiększa liczbę konsumowanych tokenów oraz sumaryczny czas wykonania zadania. Brakuje kompleksowych badań oraz zunifikowanych narzędzi pozwalających jednoznacznie określić, w którym momencie narzut komunikacyjny grupy przestaje być opłacalny względem przyrostu jakości predykcji. Chęć wypełnienia tej luki badawczej poprzez budowę dedykowanej platformy pomiarowej i przeprowadzenie rygorystycznych testów porównawczych stanowiła bezpośredni impuls do realizacji niniejszej pracy.
+
+\subsection{Cel i teza pracy}
+
+Głównym \textbf{celem pracy} jest zbadanie efektywności zjawiska inteligencji kolektywnej w systemach wieloagentowych opartych na modelach LLM oraz przeprowadzenie wielokryterialnej analizy kompromisu pomiędzy jakością generowanych predykcji a kosztem obliczeniowym (wyrażonym zużyciem tokenów, czasem inferencji oraz zajętością pamięci VRAM) w porównaniu do podejścia opartego na pojedynczych modelach językowych.
+
+Realizacja celu głównego wymagała osiągnięcia następujących \textbf{celów szczegółowych}:
+\begin{enumerate}
+    \item Zaprojektowanie i implementacja autorskiej platformy badawczej \textit{AgentsBenchmark}, umożliwiającej zautomatyzowane definiowanie, uruchamianie i monitorowanie eksperymentów zarówno dla pojedynczych modeli (\textit{Solo ReAct}, \textit{Reflexion}, \textit{Best-of-3}), jak i wieloagentowych grup kolaboracyjnych.
+    \item Opracowanie ustandaryzowanego, wielokategorialnego zbioru 35 zadań testowych weryfikujących zróżnicowane kompetencje poznawcze modeli.
+    \item Przeprowadzenie eksperymentów porównawczych oraz badań ablacyjnych oceniających wpływ specjalizacji ról, obecności agentów krytycznych i liczby tur debaty na konwergencję jakościową odpowiedzi.
+    \item Wyznaczenie granicy optymalności Pareto w dwuwymiarowej przestrzeni koszt obliczeniowy -- jakość predykcji oraz zbadanie efektywności hybrydowych architektur kaskadowych.
+\end{enumerate}
+
+Na podstawie analizy literatury oraz wstępnych obserwacji sformułowano następującą \textbf{główną tezę pracy}:
+
+\begin{quote}
+    \textbf{Teza główna:} \textit{Wykorzystanie zjawiska inteligencji kolektywnej w wieloagentowych systemach kolaboracyjnych (opartych na wieloturowej debacie i wymianie kontekstu) pozwala zespołom mniejszych oraz średnich modeli językowych osiągnąć jakość predykcji przewyższającą pojedyncze modele referencyjne (również wspomagane mechanizmami samokorekty), przy jednoczesnym wyznaczeniu korzystniejszych punktów kompromisu w przestrzeni kosztu obliczeniowego i skuteczności (w ujęciu optymalności Pareto oraz architektur kaskadowych).}
+\end{quote}
+
+W celu ustrukturyzowanej weryfikacji powyższej tezy postawiono cztery \textbf{hipotezy badawcze ($H_1$--$H_4$)}, spójne z zaprojektowanym pakietem eksperymentalnym:
+\begin{itemize}
+    \item \textbf{Hipoteza $H_1$ (Przewaga merytoryczna roju na zadaniach złożonych):} Zespoły agentowe współpracujące w architekturze wieloturowej debaty (\textit{Multi-Agent Swarm}) osiągają statystycznie istotnie wyższą jakość predykcji niż pojedynczy agent typu \textit{Solo ReAct}, a przewaga ta rośnie wraz ze stopniem trudności zadania.
+    \item \textbf{Hipoteza $H_2$ (Synergia kognitywna i efektywność architektury kaskadowej):} Kolaboracja heterogenicznego roju przewyższa skutecznością techniki pojedynczego modelu o zwiększonym budżecie obliczeniowym (\textit{Reflexion} oraz \textit{Best-of-3}), a zastosowanie hybrydowej architektury kaskadowej pozwala zachować lub przekroczyć jakość roju przy znacznej redukcji zużycia tokenów.
+    \item \textbf{Hipoteza $H_3$ (Mechanizm samokorekty i rola sceptyków):} Obecność wyspecjalizowanych ról audytorskich i krytycznych (m.in. \textit{Devil's Advocate}, \textit{Fact-Checker}, \textit{QA}) jest kluczowym czynnikiem redukującym odsetek halucynacji -- ich stopniowe usuwanie w badaniu ablacyjnym prowadzi do monotonicznego spadku jakości predykcji.
+    \item \textbf{Hipoteza $H_4$ (Wykonalność lokalna w budżecie 16~GB VRAM):} Pełny wieloagentowy rój oparty na lokalnych, skwantyzowanych modelach otwartoźródłowych (uruchamianych przez \textit{Ollama}) może działać stabilnie i bez błędów braku pamięci (\textit{Out-of-Memory}) w budżecie pojedynczej konsumenckiej karty graficznej klasy 16~GB VRAM (NVIDIA RTX 5080).
+\end{itemize}
+
+\subsection{Zakres projektu i przyjęta metodyka badawcza}
+
+Zakres zrealizowanej pracy ma charakter konstrukcyjno-empiryczny i dzieli się na dwa ściśle powiązane ze sobą filary: \textbf{warstwę inżynieryjną} (budowa narzędzia badawczego) oraz \textbf{warstwę eksperymentalną} (przeprowadzenie badań i analiza danych).
+
+\subsubsection*{Zakres projektu inżynieryjnego}
+W ramach części projektowej stworzono kompletną aplikację webową oraz silnik wykonawczy o nazwie \textit{AgentsBenchmark}. Zakres prac programistycznych obejmował:
+\begin{itemize}
+    \item \textbf{Budowę silnika backendowego (Python):} Implementację modułu orkiestracji obsługującego zarówno zapytania pojedyncze (\textit{Solo ReAct}, \textit{Reflexion}, \textit{Best-of-3}), jak i wieloturowe procesy grupowe (\textit{GroupChat} / \textit{Full Swarm}). Silnik został zintegrowany z lokalnym serwerem inferencyjnym \textit{Ollama}, co pozwoliło na bezpośrednie zarządzanie wagami modeli lokalnych i pełną kontrolę nad parametrami generacji. Wdrożono także mechanizm zapisu stanu pośredniego (\textit{checkpointing} do formatu JSONL), zapewniający odporność długotrwałych sesji badawczych na awarie sprzętowe.
+    \item \textbf{Budowę interfejsu analityczno-kontrolnego (Vue 3, Vuetify):} Stworzenie interfejsu graficznego podzielonego na wyspecjalizowane moduły: \textit{Control Center} (zarządzanie przebiegiem benchmarku), \textit{Agents Configuration} (definiowanie profili agentów i składu grup), \textit{Ollama Model Manager} (zarządzanie lokalnymi modelami), \textit{Task Lab} (środowisko do interaktywnego śledzenia debaty krok po kroku) oraz \textit{Results \& Publication Figures} (moduł agregacji wyników, generowania wykresów publikacyjnych oraz eksportu danych do formatów \texttt{.xlsx} i \texttt{.tex}).
+\end{itemize}
+
+\subsubsection*{Przyjęta metodyka badawcza}
+Aby zapewnić powtarzalność, obiektywność i rygor naukowy eksperymentów, badania przeprowadzono w oparciu o kilkuetapową metodykę empiryczną:
+\begin{enumerate}
+    \item \textbf{Standaryzacja środowiska i konfiguracji:} Wszystkie badane modele oraz grupy agentowe zostały poddane testom w kontrolowanym środowisku sprzętowym przy zachowaniu spójnych hiperparametrów inferencji (zdefiniowanych w plikach \texttt{agents.json} oraz \texttt{benchmark\_config.yaml}).
+    \item \textbf{Wielokategorialny zbiór zadań (\textit{Benchmark Suite}):} Ewaluację oparto na przygotowanym zbiorze 35 zadań (\texttt{tasks.json}) podzielonym na rozłączne kategorie problemowe (m.in. \textit{coding\_math}, \textit{algorithms\_graph}, \textit{cryptography\_coding}, \textit{rag\_local\_docs}, \textit{sysadmin\_security}, \textit{web\_osint}) oraz trzy poziomy trudności (\textit{Easy}, \textit{Medium}, \textit{Hard}).
+    \item \textbf{Pomiar wielowymiarowy i ślepa ewaluacja:} Podczas każdego przebiegu rejestrowano telemetrię na poziomie tury i całego zadania: znormalizowany wynik punktowy (oceniany przez ślepy panel 3 sędziów LLM oraz weryfikację \textit{ground truth}), liczbę tokenów, czas wykonania oraz zużycie pamięci VRAM.
+    \item \textbf{Analiza statystyczna i wielokryterialna:} Zgromadzone dane poddano weryfikacji rozkładu (test Shapiro-Wilka), testom istotności (nieparametryczny test Wilcoxona, test $t$-Studenta), ocenie wielkości efektu (Cliff's $\delta$, $d$ Cohena), analizie zgodności sędziów (współczynnik Kendalla $W$) oraz wyznaczeniu frontu optymalności Pareto.
+\end{enumerate}
+
+\subsection{Struktura pracy}
+
+Praca składa się z sześciu rozdziałów merytorycznych oraz części uzupełniających. Rozdział~1 wprowadza w tematykę badań, precyzuje motywację, cel, tezę, hipotezy badawcze oraz przyjętą metodykę. Rozdział~2 zawiera przegląd literatury dotyczącej architektury modeli LLM, paradygmatu agentowego oraz zjawiska inteligencji kolektywnej. Rozdział~3 prezentuje projekt i szczegóły implementacyjne autorskiej platformy \textit{AgentsBenchmark}. Rozdział~4 opisuje szczegółową metodologię eksperymentów, konfigurację modeli, taksonomię 35 zadań oraz definicje metryk. Rozdział~5 przedstawia kompleksową analizę wyników empirycznych, badanie ablacyjne, symulację architektur kaskadowych oraz dyskusję zagrożeń dla trafności badań. Pracę zamyka Rozdział~6, zawierający podsumowanie, weryfikację postawionych hipotez oraz kierunki dalszego rozwoju.

@@ -1,0 +1,39 @@
+\documentclass[12pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[polish, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{TeX Gyre Termes}
+\usepackage{graphicx}
+\graphicspath{{rysunki/}}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage[hidelinks]{hyperref}
+
+\setcounter{tocdepth}{3}
+
+\begin{document}
+
+\input{rozdzialy/00_wstepne}
+
+\newpage
+\tableofcontents
+
+\include{rozdzialy/01_wprowadzenie}
+\include{rozdzialy/02_teoria}
+\include{rozdzialy/03_implementacja}
+\include{rozdzialy/04_metodologia}
+\include{rozdzialy/05_wyniki}
+\include{rozdzialy/06_podsumowanie}
+\include{rozdzialy/07_bibliografia}
+
+\listoffigures
+\listoftables
+
+\end{document}

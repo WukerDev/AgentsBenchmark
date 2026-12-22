@@ -1,0 +1,153 @@
+\section{Projekt i implementacja}
+
+Realizacja celów badawczych pracy wymagała stworzenia dedykowanego, w~pełni powtarzalnego środowiska eksperymentalnego, zdolnego do równoczesnego zarządzania lokalnymi modelami językowymi, orkiestracji wieloagentowych debat z~dostępem do narzędzi, gromadzenia szczegółowej telemetrii sprzętowej oraz automatycznego generowania raportów statystycznych. W~tym celu zaprojektowano i~zaimplementowano autorską platformę \textbf{AgentsBenchmark}.
+
+\subsection{Założenia architektoniczne oraz wymagania funkcjonalne i niefunkcjonalne systemu}
+
+Podstawowym założeniem projektowym była pełna separacja warstwy logiki eksperymentalnej (silnika wykonawczego i~analitycznego) od warstwy prezentacji, a~także zapewnienie odporności wielogodzinnych sesji badawczych na przerwania procesu.
+
+Zdefiniowano następujące \textbf{wymagania funkcjonalne}:
+\begin{enumerate}
+    \item Obsługa zróżnicowanych paradygmatów wykonawczych w~ramach jednolitego interfejsu: pojedynczy agent z~narzędziami (\textit{Solo ReAct}), warianty referencyjne o~zwiększonym budżecie inferencji (\textit{Solo Reflexion}, \textit{Solo Best-of-3}) oraz wieloagentowy rój konwersacyjny (\textit{GroupChat / Full Swarm}) wraz z~jego konfiguracjami ablacyjnymi.
+    \item Udostępnienie agentom deterministycznego rejestru narzędzi zewnętrznych: interpretera kodu Python (\textit{sandbox}), kalkulatora wyrażeń matematycznych, wyszukiwarki w~lokalnej bazie dokumentów (RAG) oraz wyszukiwania sieciowego (OSINT).
+    \item Integracja z~lokalnym serwerem inferencyjnym \textit{Ollama} wraz z~modułem monitorowania i~zarządzania załadowanymi modelami oraz bieżącą zajętością pamięci VRAM karty graficznej.
+    \item Dwutorowa, zautomatyzowana ewaluacja wyników obejmująca deterministyczną weryfikację \textit{ground truth} oraz ślepą ocenę panelu trzech niezależnych sędziów LLM (\textit{LLM Jury}).
+    \item Automatyczny eksport wyników do postaci publikacyjnej: arkuszy kalkulacyjnych (\texttt{.xlsx}), logów konwersacji (\texttt{.html}), gotowych tabel \LaTeX{} (\texttt{.tex}), wykresów wysokiej rozdzielczości (\texttt{.png}) oraz kompletnego archiwum projektowego dla systemu Overleaf (\texttt{.zip}).
+\end{enumerate}
+
+Do kluczowych \textbf{wymagań niefunkcjonalnych} zaliczono:
+\begin{itemize}
+    \item \textbf{Odporność na awarie i~wznawialność (\textit{fault tolerance}):} zapisywanie wyników każdego zakończonego zadania w~plikach punktów kontrolnych (\texttt{.jsonl}), umożliwiające bezpieczne wznowienie badania bez utraty wcześniejszych obliczeń.
+    \item \textbf{Powtarzalność i~konfigurowalność deklaratywna:} odseparowanie definicji agentów (\texttt{config/agents.json}), zbioru zadań (\texttt{config/tasks.json}) oraz parametrów przebiegu (\texttt{config/benchmark\_config.yaml}) od kodu źródłowego.
+    \item \textbf{Weryfikowalność jakości oprogramowania:} pokrycie kluczowych komponentów testami jednostkowymi i~integracyjnymi (\texttt{pytest}) uruchamianymi w~potoku ciągłej integracji (GitHub Actions).
+\end{itemize}
+
+\subsection{Architektura wysokopoziomowa platformy}
+
+Platforma \textit{AgentsBenchmark} została zrealizowana w~architekturze wielowarstwowej typu klient--serwer, wspierającej zarówno pracę interaktywną przez przeglądarkę internetową, jak i~wsadowe uruchamianie pełnych pakietów badawczych z~linii poleceń (CLI). Zestawienie głównych warstw i~modułów systemu przedstawiono w~tabeli~\ref{tab:architektura_moduly}.
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \footnotesize
+    \caption{Struktura modułowa i stos technologiczny platformy \textit{AgentsBenchmark}.}
+    \label{tab:architektura_moduly}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Warstwa / Moduł} & \textbf{Katalog / Pliki} & \textbf{Odpowiedzialność w systemie} \\
+        \midrule
+        Silnik agentowy & \texttt{src/agents/} & Implementacja klas \texttt{BaseAgent}, \texttt{SoloAgent}, \texttt{GroupChat} oraz punktów odniesienia \textit{Reflexion} i~\textit{Best-of-3} (\texttt{baselines.py}). \\
+        \addlinespace[3pt]
+        Narzędzia agentów & \texttt{src/tools/} & Rejestr narzędzi (\texttt{registry.py}): \texttt{code\_executor.py}, \texttt{calculator.py}, \texttt{local\_docs.py}, \texttt{web\_search.py}. \\
+        \addlinespace[3pt]
+        Warstwa LLM i~GPU & \texttt{src/llm/}\newline\texttt{src/hardware/} & Klient komunikacji z~serwerem \textit{Ollama} (\texttt{client.py}) oraz telemetria karty graficznej przez \texttt{nvidia-smi} (\texttt{telemetry.py}). \\
+        \addlinespace[3pt]
+        Orkiestracja badań & \texttt{src/runner.py}\newline\texttt{src/benchmark/} & Koordynacja maratonu badawczego ($H_1$--$H_4$), obsługa wariantów ablacyjnych (\texttt{ablation.py}, \texttt{experiments\_h2\_h3.py}). \\
+        \addlinespace[3pt]
+        Ewaluacja i~statystyka & \texttt{src/evaluation/} & Weryfikacja \texttt{ground\_truth.py}, panel sędziowski \texttt{jury.py}, testy statystyczne \texttt{statistics.py}, taksonomia błędów i~analiza kaskad (\texttt{swarm\_analytics.py}). \\
+        \addlinespace[3pt]
+        Persystencja i~eksport & \texttt{src/storage/}\newline\texttt{src/visualization/} & Checkpointing JSONL, raporty HTML, eksport do Excela i~\LaTeX-a, generator wykresów (\texttt{plots.py}) i~szkicu rozdziału. \\
+        \addlinespace[3pt]
+        API i~interfejs WWW & \texttt{src/server.py}\newline\texttt{frontend/} & Serwer API (FastAPI) oraz aplikacja SPA w~Vue~3 i~Vuetify z~panelami \textit{Control Center}, \textit{Task Lab} i~\textit{SwarmGraphPanel}. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Rozdzielenie logiki badawczej od warstwy wizualnej pozwala uruchamiać długotrwałe, kilkugodzinne przebiegi z~poziomu interfejsu konsolowego (\texttt{src/cli.py}) bez narzutu przeglądarki, a~następnie podłączyć się interfejsem webowym w~celu inspekcji przebiegu debat, wykresów oraz grafu przejść między rolami agentów.
+
+\subsection{Implementacja silnika orkiestracji i symulacji inteligencji kolektywnej}
+
+\subsubsection{Model wykonania pojedynczego agenta oraz grupy kolaboracyjnej}
+
+Każdy uczestnik eksperymentu dziedziczy po wspólnej abstrakcji \texttt{BaseAgent} (\texttt{src/agents/base\_agent.py}), definiującej przypisany model językowy, prompt systemowy, temperaturę generacji oraz zbiór dozwolonych narzędzi.
+
+W~trybie pojedynczego agenta (\texttt{src/agents/solo\_agent.py}) zaimplementowano pętlę \textit{ReAct}: model otrzymuje opis zadania wraz ze specyfikacją dostępnych narzędzi i~może wielokrotnie przeplatać etapy rozumowania z~wywołaniami funkcji (np. wykonaniem skryptu w~Pythonie w~celu weryfikacji obliczeń kryptograficznych lub przeszukaniem pliku \texttt{local\_database.txt}) aż do sformułowania finalnej odpowiedzi. Moduł \texttt{src/agents/baselines.py} rozszerza ten schemat o~dwa dodatkowe warianty referencyjne:
+\begin{itemize}
+    \item \textbf{Solo Reflexion:} po wygenerowaniu wstępnej odpowiedzi agent otrzymuje ustrukturyzowany prompt wymuszający krytyczną samoocenę, wykrycie luk logicznych oraz wygenerowanie poprawionej wersji rozwiązania.
+    \item \textbf{Solo Best-of-3:} pojedynczy model wykonuje trzy niezależne próby rozwiązania zadania przy podwyższonej temperaturze próbkowania ($T = 0{,}7$), po czym następuje selekcja najlepszej kandydatury.
+\end{itemize}
+
+W~trybie kolaboracyjnym (\texttt{src/agents/group\_chat.py}) komunikacja przebiega w~architekturze zarządzanej przez dedykowanego \textbf{Orkiestratora}. Orkiestrator analizuje bieżący stan wspólnej historii konwersacji i~w~każdej turze dynamicznie wskazuje kolejnego specjalistę z~puli aktywnych ról (np. po etapie analizy wywołuje Programistę, następnie Inżyniera QA lub \textit{Devil's Advocate}, a~po osiągnięciu konsensusu zamyka debatę). W~trakcie prac implementacyjnych wprowadzono kluczowe mechanizmy stabilizujące orkiestrację: blokadę wielokrotnego wywoływania tego samego agenta z~rzędu, twarde limity tur zapobiegające bezproduktywnemu zapętleniu oraz wczesne zatrzymanie (\textit{early stopping}) po pozytywnej weryfikacji rozwiązania. Pozwoliło to zredukować średnią długość konwersacji z~ponad 14 do niespełna 6~tur przy całkowitym wyeliminowaniu wykolejeń debaty (\textit{derailment}).
+
+\subsubsection{Integracja z lokalnym serwerem inferencyjnym Ollama oraz warstwa abstrakcji modeli}
+
+Komunikację z~modelami językowymi enkapsuluje klient \texttt{src/llm/client.py}, zapewniający jednolity interfejs niezależny od dostawcy inferencji. W~przypadku lokalnego środowiska \textit{Ollama} klient realizuje wywołania HTTP z~precyzyjnym przekazywaniem parametrów kontekstu, deterministycznego ziarna losowości, temperatury oraz parametru czasu utrzymania wag w~pamięci GPU (\texttt{keep\_alive=5m}).
+
+Kluczowym wyzwaniem inżynierskim przy uruchamianiu heterogenicznego roju (wykorzystującego łącznie 7 modeli klasy 8B--14B w~kwantyzacji Q4\_K\_M) na pojedynczej karcie graficznej o~pojemności 16~GB VRAM było zarządzanie cyklem życia modeli w~pamięci. Moduł klienta współpracuje z~warstwą telemetrii sprzętowej (\texttt{src/hardware/telemetry.py}), która w~czasie rzeczywistym odpytuje sterownik karty graficznej za pomocą narzędzia \texttt{nvidia-smi}, rejestrując chwilowe oraz szczytowe zużycie pamięci VRAM (w~MiB), obciążenie procesora GPU oraz czas przełączania modeli.
+
+\subsubsection{Zarządzanie przepływem konwersacji, historią tur oraz mechanizm punktów kontrolnych}
+
+Przeprowadzenie kompletnego pakietu badawczego ($H_1$--$H_4$) wymaga ponad 140 niezależnych uruchomień systemów agentowych, co przy lokalnej inferencji trwa ponad trzy godziny. Aby zagwarantować pełną deterministyczność oraz bezpieczeństwo danych, wdrożono moduł \texttt{src/storage/checkpoint.py}. Po zakończeniu każdego pojedynczego zadania kompletny rekord (obejmujący pełną transkrypcję tur, użyte narzędzia, czasy pośrednie, wolumen tokenów, oceny wszystkich sędziów oraz telemetrię GPU) jest atomowo dopisywany jako osobny wiersz w~pliku w~formacie JSON Lines (\texttt{checkpoint.jsonl}, a~dla badań dodatkowych \texttt{checkpoint\_h2\_baselines.jsonl} oraz pliki \texttt{checkpoint\_ablation\_*.jsonl}). W~razie przerwania eksperymentu flaga wznawiania (\textit{resume}) automatycznie wczytuje ukończone identyfikatory zadań i~kontynuuje obliczenia dokładnie od punktu zatrzymania.
+
+\subsection{Moduł ewaluacji, gromadzenia telemetrii i wizualizacji wyników}
+
+\subsubsection{Panel sterowania eksperymentami i konfigurator zespołów agentowych}
+
+Warstwa prezentacji została zbudowana jako aplikacja jednostronicowa (SPA) w~technologii Vue~3 z~biblioteką komponentów Material Design (Vuetify). Główny widok aplikacji (\textit{Control Center}, rys.~\ref{fig:control_center}) umożliwia wybór dostawcy LLM, uruchamianie poszczególnych wariantów benchmarku, monitorowanie paska postępu oraz przeglądanie podsumowania kluczowych wskaźników wydajności w~czasie rzeczywistym.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{01_dashboard_control_center.png}
+    \caption{Panel sterowania eksperymentami (\textit{Control Center}) w platformie \textit{AgentsBenchmark}.}
+    \label{fig:control_center}
+\end{figure}
+
+Zarządzanie składem zespołów oraz parametrami poszczególnych ról odbywa się w~widoku \textit{Agents Configuration} (rys.~\ref{fig:agents_config}), który bezpośrednio mapuje konfigurację na plik \texttt{config/agents.json}. Z~kolei dedykowany menedżer \textit{Ollama Model Manager} (rys.~\ref{fig:ollama_manager}) pozwala weryfikować dostępność lokalnych obrazów modeli, ich rozmiar oraz bieżące obciążenie pamięci VRAM przed rozpoczęciem sesji pomiarowej.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{03_agents_configuration.png}
+    \caption{Konfigurator profili agentów, przypisanych modeli oraz ról systemowych.}
+    \label{fig:agents_config}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{07_ollama_model_manager.png}
+    \caption{Moduł zarządzania lokalnymi modelami w środowisku \textit{Ollama} (\textit{Ollama Model Manager}).}
+    \label{fig:ollama_manager}
+\end{figure}
+
+\subsubsection{Laboratorium zadań do inspekcji przebiegu debaty w czasie rzeczywistym}
+
+W~celu umożliwienia jakościowej analizy zjawisk grupowych (m.in. autokorekty błędów, sporów między \textit{Devil's Advocate} a~Programistą czy przypadków \textit{overthinkingu}) zaprojektowano interaktywny moduł \textit{Task Lab} (\texttt{frontend/src/components/TaskLabPanel.vue}, rys.~\ref{fig:task_lab}) wspierany przez wizualizację grafu przejść (\texttt{SwarmGraphPanel.vue}). Umożliwia on podgląd każdej tury debaty w~układzie chronologicznym, inspekcję kodu uruchamianego w~piaskownicy, porównanie odpowiedzi pośrednich (np. tura 1, tura 5, finał) oraz równoległe zestawienie wyniku systemu wieloagentowego z~agentem \textit{Solo ReAct}. Niezależnie od interfejsu webowego, moduł \texttt{src/storage/html\_reporter.py} zapisuje kompletną historię każdego zadania w~formie samodzielnego raportu HTML (\texttt{results/logs/}), co stanowi pełny materiał dowodowy do studiów przypadków.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{02_task_lab_debate.png}
+    \caption{Widok modułu \textit{Task Lab} prezentujący chronologiczny przebieg wieloagentowej debaty i wywołań narzędzi.}
+    \label{fig:task_lab}
+\end{figure}
+
+\subsubsection{Moduł agregacji danych i automatycznej generacji wykresów publikacyjnych}
+
+Ostatnim elementem potoku przetwarzania jest warstwa analityczno-raportowa zaimplementowana w~modułach \texttt{src/evaluation/} oraz \texttt{src/visualization/plots.py}. Po zakończeniu serii eksperymentów system automatycznie:
+\begin{itemize}
+    \item wyznacza statystyki opisowe, testy normalności i~istotności statystycznej, przedziały ufności metodą \textit{bootstrap} oraz wskaźniki zgodności sędziów (\texttt{statistics.py}),
+    \item klasyfikuje przyczyny niepowodzeń w~ramach taksonomii błędów (\texttt{failure\_taxonomy.py}) oraz przeprowadza symulację pięciu polityk routingu kaskadowego (\texttt{swarm\_analytics.py}),
+    \item generuje zestaw 10 wykresów publikacyjnych w~wysokiej rozdzielczości (m.in. front Pareto, skalowanie z~trudnością, ewolucja tur, macierz przejść roju, wykres ablacyjny),
+    \item kompiluje kompletne tabele w~składni \LaTeX{} (\texttt{latex\_exporter.py}), arkusz analityczny \texttt{badanie\_groupchat\_wyniki.xlsx} (\texttt{excel\_exporter.py}) oraz gotową paczkę archiwalną \texttt{paczka\_overleaf\_praca\_magisterska.zip}.
+\end{itemize}
+
+Integrację warstwy analityczno-wykonawczej z~interfejsem webowym Vue~3 zapewnia dedykowany serwer REST API zrealizowany we frameworku \textbf{FastAPI} (\texttt{src/server.py}). Udostępnia on zestaw wyspecjalizowanych punktów końcowych wspierających zarówno automatyzację badań, jak i~interaktywną demonstrację systemu podczas obrony pracy (tabela~\ref{tab:rest_api}).
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \footnotesize
+    \caption{Kluczowe punkty końcowe REST API (FastAPI) platformy \textit{AgentsBenchmark}.}
+    \label{tab:rest_api}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Metoda i ścieżka} & \textbf{Moduł zaplecza} & \textbf{Funkcjonalność} \\
+        \midrule
+        \texttt{GET}\newline\texttt{/api/analytics/graph} & \texttt{compute\_\allowbreak swarm\_\allowbreak graph\_\allowbreak analytics} & Zwraca strukturę grafu kognitywnego $G=(V,E)$ oraz empiryczną macierz przejść Markowa. \\
+        \addlinespace[4pt]
+        \texttt{GET}\newline\texttt{/api/analytics/insights} & \texttt{simulate\_\allowbreak cascade\_\allowbreak routing}\newline\texttt{audit\_\allowbreak dataset\_\allowbreak and\_\allowbreak calibration} & Dostarcza status weryfikacji hipotez $H_1$--$H_4$, symulację kaskadową oraz audyt kalibracji sędziów. \\
+        \addlinespace[4pt]
+        \texttt{POST}\newline\texttt{/api/interactive/\allowbreak custom-query} & \texttt{GroupChat}\newline\texttt{SoloAgent} & Interaktywny sandbox uruchamiania własnych zapytań w~czasie rzeczywistym. \\
+        \addlinespace[4pt]
+        \texttt{GET}\newline\texttt{/api/export/download/\allowbreak overleaf\_zip} & \texttt{latex\_exporter}\newline\texttt{plots} & Generuje i~pobiera kompletną paczkę \texttt{.zip} z~tabelami \texttt{.tex} oraz wykresami 300~DPI. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}

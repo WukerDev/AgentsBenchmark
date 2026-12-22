@@ -1,0 +1,136 @@
+\section{Zjawisko inteligencji kolektywnej w systemach wieloagentowych}
+
+Współczesne badania nad wielkimi modelami językowymi coraz wyraźniej pokazują, że dalsze poprawianie jakości wnioskowania poprzez samo zwiększanie rozmiaru pojedynczej sieci neuronowej podlega prawu malejących przychodów. Zrozumienie potencjału systemów wieloagentowych wymaga zatem równoczesnej analizy dwóch warstw: niskopoziomowych uwarunkowań obliczeniowych architektury \textit{Transformer} oraz wysokopoziomowych mechanizmów współpracy, komunikacji i zjawisk grupowych występujących między autonomicznymi jednostkami agentowymi.
+
+\subsection{Architektura współczesnych modeli językowych i determinanty ich kosztu obliczeniowego}
+
+\subsubsection{Złożoność obliczeniowa mechanizmu uwagi i narzut pamięciowy}
+
+Fundamentem współczesnych wielkich modeli językowych (LLM) jest architektura \textit{Transformer} zaproponowana przez Vaswaniego i~współpracowników \cite{vaswani2017attention}, w~szczególności jej wariant dekoderowy (\textit{decoder-only}) wykorzystywany w~modelach autoregresyjnych. Kluczowym komponentem tej architektury jest mechanizm wielogłowicowej uwagi własnej (ang. \textit{Multi-Head Self-Attention}), który dla każdej pozycji w~sekwencji wejściowej wyznacza wagi relacji względem wszystkich pozostałych tokenów:
+\begin{equation}
+    \mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\right)V,
+    \label{eq:attention}
+\end{equation}
+gdzie $Q, K, V \in \mathbb{R}^{n \times d_k}$ oznaczają odpowiednio macierze zapytań (\textit{Queries}), kluczy (\textit{Keys}) i~wartości (\textit{Values}), $n$ jest długością kontekstu w~tokenach, natomiast $d_k$ oznacza wymiar przestrzeni projekcji pojedynczej głowicy uwagi.
+
+Z~perspektywy analizy kosztu obliczeniowego kluczowe znaczenie mają dwie fazy inferencji autoregresyjnej:
+\begin{enumerate}
+    \item \textbf{Faza przetwarzania wstępnego (ang. \textit{prefill}):} równoległe obliczenie reprezentacji dla wszystkich $n$ tokenów promptu wejściowego. Ze względu na iloczyn macierzy $QK^{\top}$ złożoność czasowa oraz pamięciowa tej fazy rośnie kwadratowo względem długości sekwencji, tj. $\mathcal{O}(n^2 \cdot d)$.
+    \item \textbf{Faza dekodowania (ang. \textit{decoding}):} sekwencyjne generowanie kolejnych tokenów odpowiedzi, gdzie każdy nowy token wymaga odwołania się do historii poprzednich stanów.
+\end{enumerate}
+
+Aby uniknąć ponownego przeliczania macierzy kluczy i~wartości w~każdym kroku generacji, silniki inferencyjne stosują buforowanie w~pamięci karty graficznej znane jako \textbf{KV Cache}. Jego rozmiar rośnie liniowo względem liczby warstw modelu $L$, liczby głowic klucza/wartości $H_{kv}$, wymiaru głowicy $d_k$, precyzji zapisu $p$ (w~bajtach) oraz bieżącej długości sekwencji $n$:
+\begin{equation}
+    M_{\mathrm{KV}} = 2 \cdot L \cdot H_{kv} \cdot d_k \cdot n \cdot p.
+    \label{eq:kv_cache}
+\end{equation}
+
+Z~równania~\eqref{eq:kv_cache} wynika bezpośrednio krytyczne ograniczenie systemów wieloagentowych działających lokalnie: w~wieloturowej debacie okno kontekstowe $n$ narasta z~każdą wypowiedzią kolejnych agentów. Powoduje to zarówno wzrost czasu przetwarzania fazy \textit{prefill}, jak i~zwiększenie zajętości pamięci VRAM przez bufor KV Cache, która nakłada się na pamięć zajmowaną przez same wagi modelu.
+
+\subsubsection{Modele wielkoskalowe a modele kompaktowe i techniki kwantyzacji w środowiskach lokalnych}
+
+Empiryczne prawa skalowania opisane przez Kaplana i~in.~\cite{kaplan2020scaling} oraz skorygowane przez zespół DeepMind (tzw. skalowanie optymalne obliczeniowo \textit{Chinchilla} \cite{hoffmann2022chinchilla}) dowiodły, że funkcja straty modeli językowych maleje potęgowo wraz ze wzrostem liczby parametrów $N$ oraz rozmiaru korpusu treningowego $D$. Doprowadziło to do powstania komercyjnych modeli wielkoskalowych liczących setki miliardów parametrów. Ich wdrożenie wymaga jednak klastrów wielokartowych GPU o~pamięci rzędu kilkuset gigabajtów, co wyklucza lokalne uruchamianie w~środowiskach o~podwyższonych wymaganiach prywatności danych lub ograniczonym budżecie sprzętowym.
+
+Alternatywę stanowią kompaktowe i~średniej wielkości modele otwartoźródłowe (\textit{open-weights}), w~szczególności klasy 7B--14B parametrów. Ich uruchamianie na pojedynczej konsumenckiej karcie graficznej (np. 16~GB VRAM) jest możliwe dzięki technikom \textbf{kwantyzacji po treningu} (ang. \textit{Post-Training Quantization}, PTQ) \cite{dettmers2022llmint8, frantar2023gptq}. Kwantyzacja redukuje precyzję reprezentacji wag z~16-bitowych liczb zmiennoprzecinkowych (FP16/BF16, 2~bajty na parametr) do reprezentacji 4-bitowych (ok. 0{,}5~bajta na parametr). W~ekosystemie formatu GGUF (wykorzystywanym m.in. przez środowisko \textit{Ollama}) szczególną popularnością cieszy się schemat mieszanej kwantyzacji \textbf{Q4\_K\_M}, który przydziela wyższą precyzję warstwom najbardziej wrażliwym na błędy zaokrągleń (m.in. macierzom uwagi i~warstwom wyjściowym), zachowując bardzo niski spadek jakości predykcji przy ponad trzykrotnej redukcji zapotrzebowania na VRAM. Dla modelu klasy 14B oznacza to spadek rozmiaru wag z~około 28~GB (FP16) do około 8{,}5--9{,}5~GB (Q4\_K\_M), co pozwala zmieścić zarówno wagi, jak i~rozbudowany bufor KV Cache w~pamięci 16~GB VRAM.
+
+\subsection{Od pojedynczego modelu do autonomicznego agenta sztucznej inteligencji}
+
+\subsubsection{Paradygmat agentowy: profilowanie ról, pamięć kontekstowa i strategie rozumowania}
+
+Samodzielny model językowy w~trybie pojedynczego zapytania (\textit{zero-shot}) pełni funkcję pasywnego generatora tekstu o~ograniczonej zdolności do wieloetapowej weryfikacji własnych założeń. Przejście do paradygmatu agentowego polega na obudowaniu modelu LLM pętlą sterującą obejmującą: profilowanie roli (prompt systemowy), zarządzanie pamięcią krótkotrwałą i~długotrwałą, możliwość wywoływania narzędzi zewnętrznych (\textit{tool use}) oraz strukturyzację procesu wnioskowania \cite{wooldridge2009mas}.
+
+W~literaturze wyróżnia się kilka kluczowych strategii zwiększania skuteczności pojedynczego agenta kosztem dodatkowego budżetu obliczeniowego w~czasie inferencji (\textit{test-time compute}):
+\begin{itemize}
+    \item \textbf{Chain-of-Thought (CoT):} wymuszenie jawnego generowania kroków pośrednich rozumowania przed podaniem odpowiedzi końcowej, co znacząco poprawia wyniki w~zadaniach arytmetycznych i~logicznych \cite{wei2022cot}.
+    \item \textbf{Self-Consistency / Best-of-$N$:} wielokrotne próbkowanie ścieżek rozumowania z~niezerową temperaturą ($T > 0$) i~wybór odpowiedzi w~drodze głosowania większościowego lub weryfikacji \cite{wang2023selfconsistency}.
+    \item \textbf{ReAct (Reasoning + Acting):} przeplatanie wewnętrznych kroków myślowych (\textit{Thought}) z~konkretnymi akcjami w~środowisku (\textit{Action}), takimi jak uruchomienie interpretera kodu Python, przeszukanie dokumentów lokalnych czy wywołanie kalkulatora, a~następnie inkorporowanie wyniku (\textit{Observation}) do dalszego rozumowania \cite{yao2023react}.
+    \item \textbf{Reflexion:} rozszerzenie pętli agentowej o~werbalne uczenie ze wzmocnieniem, w~którym model dokonuje samokrytyki wygenerowanego wcześniej rozwiązania, identyfikuje potencjalne błędy w~pamięci epizodycznej i~podejmuje ponowną próbę rozwiązania zadania \cite{shinn2023reflexion}.
+\end{itemize}
+
+Mimo że techniki takie jak \textit{Reflexion} i~\textit{Best-of-$N$} stanowią silne punkty odniesienia (\textit{baselines}), badania Huanga i~in.~\cite{huang2024selfcorrect} wykazały istotne ograniczenie samotnej refleksji: bez zewnętrznego sygnału zwrotnego (np. testów jednostkowych lub niezależnego krytyka) pojedynczy model językowy często nie potrafi skutecznie skorygować własnych błędów logicznych, a~czasem wręcz zmienia pierwotnie poprawną odpowiedź na błędną.
+
+\subsection{Teoria inteligencji kolektywnej w układach sztucznej inteligencji}
+
+\subsubsection{Zjawisko emergencji, mądrości tłumu oraz różnorodności poznawczej modeli}
+
+Inteligencja kolektywna definiowana jest jako wyłaniająca się (emergentna) zdolność grupy podmiotów do rozwiązywania problemów na poziomie przewyższającym możliwości najsilniejszego pojedynczego członka zespołu. Zjawisko to, spopularyzowane w~naukach społecznych pod pojęciem \textit{mądrości tłumu} \cite{surowiecki2004wisdom}, wymaga spełnienia czterech warunków: różnorodności poznawczej uczestników, niezależności opinii, decentralizacji wiedzy oraz istnienia mechanizmu agregacji.
+
+W~systemach wieloagentowych opartych na LLM (LLM-MAS) odpowiednikiem różnorodności poznawczej są dwa uzupełniające się mechanizmy:
+\begin{enumerate}
+    \item \textbf{Heterogeniczność modelowa:} przypisanie poszczególnym agentom różnych rodzin lub wariantów modeli językowych (np. modelu wyspecjalizowanego w~syntezie kodu, modelu o~silnym wnioskowaniu matematycznym oraz modelu ogólnego przeznaczenia), co zmniejsza korelację popełnianych błędów i~halucynacji.
+    \item \textbf{Specjalizacja ról (ang. \textit{role specialization}):} nadanie agentom rozłącznych, precyzyjnych person i~celów poznawczych (np. analityk, programista, inżynier jakości, audytor bezpieczeństwa, adwokat diabła), co ukierunkowuje rozkład prawdopodobieństwa generowanych tokenów na specyficzny aspekt problemu \cite{hong2024metagpt, qian2024chatdev}.
+\end{enumerate}
+
+\subsubsection{Topologie i protokoły komunikacji wieloagentowej: GroupChat, debata symetryczna, struktury z moderatorem}
+
+Sposób wymiany informacji między agentami determinuje zarówno skuteczność rozwiązywania zadań, jak i~złożoność komunikacyjną systemu. W~praktyce inżynierskiej dominują trzy główne topologie, zestawione w~tabeli~\ref{tab:topologie_mas}:
+\begin{itemize}
+    \item \textbf{Debata symetryczna (\textit{Multi-Agent Debate}):} równorzędni agenci generują niezależne propozycje, a~w~kolejnych rundach zapoznają się z~argumentacją pozostałych uczestników i~aktualizują swoje stanowiska \cite{du2023debate, liang2024mad}.
+    \item \textbf{Wspólna konwersacja grupowa (\textit{GroupChat}):} spopularyzowana m.in. przez framework \textit{AutoGen} \cite{wu2023autogen}; agenci dzielą wspólny wątek komunikacyjny, a~wybór kolejnego mówcy odbywa się cyklicznie (\textit{round-robin}) lub dynamicznie przez dedykowany moduł zarządzający.
+    \item \textbf{Struktura z~moderatorem / orkiestratorem (\textit{Orchestrator--Workers}):} centralny agent zarządczy dokonuje dekompozycji problemu, wyznacza kolejnego specjalistę adekwatnie do aktualnego stanu dyskusji, egzekwuje kryteria zakończenia i~syntetyzuje odpowiedź końcową.
+\end{itemize}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Porównanie głównych topologii komunikacyjnych w systemach wieloagentowych LLM.}
+    \label{tab:topologie_mas}
+    \begin{tabularx}{\textwidth}{l X X X}
+        \toprule
+        \textbf{Topologia} & \textbf{Mechanizm sterowania} & \textbf{Główne zalety} & \textbf{Ryzyka i koszty} \\
+        \midrule
+        Debata symetryczna \cite{du2023debate} & Równoległe rundy wymiany stanowisk & Silna redukcja indywidualnych błędów i~halucynacji & Wysoki koszt tokenowy (każdy agent czyta wszystkich) \\
+        \addlinespace
+        GroupChat (\textit{round-robin}) \cite{wu2023autogen} & Wspólny kanał, stała kolejność wypowiedzi & Prosta implementacja, pełna widoczność kontekstu & Niski poziom adaptacji, zbędne wywołania nieistotnych ról \\
+        \addlinespace
+        Orkiestrator--Specjaliści & Dynamiczny wybór kolejnego agenta przez moderatora & Wywołuje tylko potrzebnych ekspertów, kontrola pętli & Wrażliwość na jakość decyzji orkiestratora (ryzyko zapętlenia) \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsubsection{Mechanizmy osiągania konsensusu, wzajemnej weryfikacji i autokorekty błędów}
+
+Kluczowym czynnikiem odróżniającym system wieloagentowy od izolowanej pętli \textit{Reflexion} jest \textbf{zewnętrzna, adwersarialna weryfikacja} (ang. \textit{peer review}). Badania Du i~in.~\cite{du2023debate} oraz Lianga i~in.~\cite{liang2024mad} pokazały, że wprowadzenie asymetrycznej roli krytycznej (np. \textit{Devil's Advocate} lub \textit{Fact-Checker}) przełamuje efekt zakotwiczenia poznawczego (\textit{degeneration-of-thought}), w~którym pojedynczy model broni raz wygenerowanej, błędnej hipotezy. Gdy jeden agent przedstawia kod lub wywód matematyczny, inny agent dysponujący narzędziem uruchomieniowym (np. sandboxem Python) lub instrukcją bezwzględnego poszukiwania kontrprzykładów dostarcza obiektywny sygnał błędu, wymuszając skuteczną autokorektę (\textit{self-correction}) całego zespołu w~następnej turze.
+
+\subsection{Patologie i ograniczenia procesów grupowych w systemach LLM}
+
+\subsubsection{Zjawisko konformizmu grupowego, kaskady informacyjne i wzmocnienie halucynacji}
+
+Współpraca wieloagentowa nie gwarantuje automatycznie poprawy wyniku. Analogicznie do grup ludzkich, zespoły LLM wykazują specyficzne patologie komunikacyjne:
+\begin{itemize}
+    \item \textbf{Konformizm grupowy i~uległość (ang. \textit{sycophancy} / \textit{groupthink}):} modele dostrojone metodą RLHF mają tendencję do nadmiernej uprzejmości i~przyznawania racji rozmówcy. W~konsekwencji agent, który pierwotnie wyznaczył poprawny wynik, może ulec autorytatywnie brzmiącej, lecz błędnej argumentacji innego uczestnika debaty.
+    \item \textbf{Kaskady halucynacji:} jeżeli w~początkowej turze zostanie wprowadzona zmyślona przesłanka (np. nieistniejący wpis z~dokumentacji lub błędny identyfikator CVE), kolejni agenci mogą potraktować ją jako zweryfikowany fakt i~zbudować na niej rozbudowaną, całkowicie nietrafioną analizę.
+    \item \textbf{Zjawisko \textit{overthinkingu} i~wykolejenia debaty (ang. \textit{derailment}):} w~prostych zadaniach faktograficznych wielokrotne podważanie prostej, poprawnej odpowiedzi przez nadgorliwych krytyków może prowadzić do jej nadpisania błędną spekulacją lub utknięcia orkiestratora w~jałowej pętli wymiany uwag.
+\end{itemize}
+
+\subsubsection{Problem eksplozji tokenowej i wielokrotnego przetwarzania kontekstu w komunikacji wieloturowej}
+
+Drugim fundamentalnym ograniczeniem architektur MAS jest nieliniowy wzrost kosztu obliczeniowego. Jeśli w~każdej turze $t \in \{1, \dots, T\}$ wybrany agent generuje średnio $g$ nowych tokenów, to długość promptu wejściowego w~$t$-tej turze wynosi w~przybliżeniu $n_0 + (t - 1) \cdot g$ (gdzie $n_0$ oznacza długość treści zadania i~promptu systemowego). Całkowita liczba przetworzonych tokenów wejściowych w~trakcie $T$-turowej debaty rośnie zatem kwadratowo względem liczby tur:
+\begin{equation}
+    C_{\mathrm{in}}(T) = \sum_{t=1}^{T} \bigl(n_0 + (t-1)g\bigr) = T n_0 + \frac{T(T-1)}{2} g = \mathcal{O}(T^2).
+    \label{eq:token_explosion}
+\end{equation}
+
+Zależność~\eqref{eq:token_explosion} wyjaśnia, dlaczego niekontrolowane wydłużanie debaty prowadzi do gwałtownego wzrostu zużycia tokenów oraz czasu oczekiwania na odpowiedź. Z~punktu widzenia inżynierii systemów krytyczne staje się zatem połączenie zalet roju z~mechanizmami optymalizacji kosztów, takimi jak \textbf{architektury kaskadowe} (ang. \textit{LLM cascades}) \cite{chen2023frugalgpt}, w~których proste zapytania obsługuje szybki model bazowy, a~kosztowny rój wieloagentowy jest aktywowany warunkowo wyłącznie wtedy, gdy bramka weryfikacyjna lub klasyfikator trudności zasygnalizuje taką potrzebę.
+
+\subsection{Przegląd istniejących metod ewaluacji i identyfikacja luki badawczej}
+
+Wraz z~rozwojem systemów agentowych powstało szereg standaryzowanych benchmarków oceniających zdolności modeli w~złożonych środowiskach. Przykładowo \textit{AgentBench} \cite{liu2024agentbench} testuje pojedyncze modele w~ośmiu interaktywnych domenach (m.in. system operacyjny, bazy danych, gry), natomiast \textit{GAIA} \cite{mialon2024gaia} skupia się na wieloetapowych pytaniach wymagających korzystania z~narzędzi wyszukiwawczych i~analizy plików. Równolegle w~ewaluacji odpowiedzi otwartych upowszechniło się podejście \textit{LLM-as-a-Judge}, którego wysoką korelację z~ocenami ludzkimi wykazali Zheng i~in.~\cite{zheng2023judging}, zwracając jednak uwagę na obciążenia takie jak faworyzowanie dłuższych wypowiedzi (\textit{verbosity bias}) oraz efekt kolejności (\textit{position bias}).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Zestawienie wybranych podejść do ewaluacji modeli i agentów AI na tle autorskiej platformy.}
+    \label{tab:luka_badawcza}
+    \begin{tabularx}{\textwidth}{l c c c c}
+        \toprule
+        \textbf{Benchmark / Praca} & \textbf{Porównanie Solo vs MAS} & \textbf{Ablacja ról} & \textbf{Telemetria VRAM / GPU} & \textbf{Analiza Pareto / Kaskady} \\
+        \midrule
+        AgentBench \cite{liu2024agentbench} & Nie & Nie & Nie & Nie \\
+        GAIA \cite{mialon2024gaia} & Ograniczone & Nie & Nie & Nie \\
+        Multi-Agent Debate \cite{du2023debate} & Tak & Nie & Nie & Nie \\
+        FrugalGPT \cite{chen2023frugalgpt} & Nie (API) & Nie & Nie & Tak \\
+        \textbf{AgentsBenchmark (niniejsza praca)} & \textbf{Tak (4 warianty)} & \textbf{Tak (5 poziomów)} & \textbf{Tak (16~GB VRAM)} & \textbf{Tak (Pareto + 5 kaskad)} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Analiza porównawcza przedstawiona w~tabeli~\ref{tab:luka_badawcza} pozwala zidentyfikować wyraźną **lukę badawczą**. Większość publikacji koncentruje się albo wyłącznie na maksymalizacji jakości w~chmurze przy użyciu drogich, komercyjnych API bez badania ograniczeń pamięciowych, albo porównuje system wieloagentowy jedynie z~prostym wywołaniem jednokrotnym, pomijając silniejsze punkty odniesienia o~zwiększonym budżecie obliczeniowym (\textit{Reflexion}, \textit{Best-of-$N$}) oraz systematyczne badania ablacyjne poszczególnych ról w~roju. Niniejsza praca wypełnia tę lukę poprzez budowę kompleksowej platformy pomiarowej działającej w~całości lokalnie na pojedynczej karcie GPU (16~GB VRAM), łączącej rygorystyczną statystykę nieparametryczną, ślepą ocenę wielosędziowską, badanie ablacyjne oraz analizę wielokryterialną Pareto i~architektur kaskadowych.

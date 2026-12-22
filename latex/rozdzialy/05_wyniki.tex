@@ -1,0 +1,182 @@
+\section{Wyniki eksperymentów i analiza}
+
+Kompletny pakiet eksperymentalny obejmujący weryfikację hipotez $H_1$--$H_4$ (około 145 uruchomień systemów agentowych) wykonano w~jednej ciągłej sesji lokalnej trwającej \textbf{202{,}6~minuty} bez ani jednej awarii oprogramowania czy błędu przepełnienia pamięci karty graficznej. Niniejszy rozdział prezentuje wielowymiarową analizę zgromadzonych danych empirycznych, obejmującą porównanie główne, skalowanie z~trudnością i~kategorią zadania, dynamikę konwergencji debaty, badanie ablacyjne, optymalizację kaskadową oraz studia przypadków.
+
+\subsection{Zbiorcza analiza porównawcza: pojedyncze modele LLM a wieloagentowe zespoły kolaboracyjne}
+
+W~głównym eksperymencie porównawczym ($N = 35$ zadań) wieloagentowy rój (\textit{Full Swarm}) osiągnął średni wynik \textbf{88{,}33~pkt} przy medianie równej \textbf{100{,}0~pkt}, podczas gdy pojedynczy agent z~dostępem do tego samego zestawu narzędzi (\textit{Solo ReAct}) uzyskał średnio \textbf{72{,}86~pkt}. Zaobserwowana przewaga merytoryczna roju wynosi $\Delta = +15{,}47\text{~pkt}$ (95-procentowy przedział ufności wyznaczony metodą \textit{bootstrap}: $[+4{,}27,\; +26{,}68]\text{~pkt}$). Rój zwyciężył w~\textbf{17 z~35 zadań} (\textit{Win Rate} $= 48{,}6\%$), w~12 zadaniach padł remis (w~większości przy maksymalnym wyniku $100$ vs $100$~pkt), natomiast pojedynczy agent okazał się lepszy w~6 zadaniach.
+
+Weryfikacja założeń rozkładu przeprowadzona testem Shapiro-Wilka dała wynik $p = 0{,}0183 < 0{,}05$, co formalnie odrzuca hipotezę o~normalności różnic i~uzasadnia zastosowanie statystyki nieparametrycznej. Zarówno kluczowy nieparametryczny test rang znakowanych Wilcoxona ($p = 0{,}0175$), jak i~pomocniczy test $t$-Studenta ($p = 0{,}0122$) jednoznacznie potwierdzają istotność statystyczną przewagi systemu wieloagentowego. Praktyczną siłę efektu potwierdzają wskaźniki wielkości efektu: $d$ Cohena $= 0{,}448$ (efekt umiarkowany) oraz nieparametryczne $\delta$ Cliffa $= 0{,}343$. Rzetelność ślepej procedury oceniania przez panel 3 sędziów LLM została potwierdzona statystycznie istotnym współczynnikiem zgodności Kendalla $W = 0{,}573$ ($p = 0{,}0057$). Zbiorcze statystyki oraz przedziały ufności zestawiono w~poniższych tabelach oraz na zbiorczym panelu porównawczym (rys.~\ref{fig:dashboard_porownawczy}).
+
+\input{tabele/tabela_statystyk}
+\input{tabele/tabela_przedzialow_ufnosci}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{dashboard_porownawczy.png}
+    \caption{Zbiorczy dashboard porównawczy skuteczności, czasu wykonania oraz rozkładu wyników między \textit{Solo ReAct} a~\textit{Multi-Agent Swarm} ($N = 35$).}
+    \label{fig:dashboard_porownawczy}
+\end{figure}
+
+Kluczowym sprawdzianem tezy o~emergencji inteligencji kolektywnej było zestawienie pełnego roju z~silniejszymi punktami odniesienia wykorzystującymi zwiększony budżet obliczeniowy na pojedynczym modelu (hipoteza $H_2$, $N = 35$). Zestawienie wariantów bazowych przedstawiono w~poniższej tabeli oraz na rys.~\ref{fig:h2_baselines}:
+\begin{itemize}
+    \item \textbf{Solo Reflexion (samokrytyka):} uzyskał średnio \textbf{73{,}57~pkt} przy średnim zużyciu \textbf{4\,273~tokenów}. Oznacza to, że $2{,}5$-krotne zwiększenie budżetu tokenowego względem \textit{Solo ReAct} (1\,699~tokenów) przyniosło zaledwie marginalną poprawę o~$+0{,}71\text{~pkt}$. Pełny rój przewyższa \textit{Reflexion} o~$+14{,}76\text{~pkt}$ (test Wilcoxona $p = 0{,}0198$).
+    \item \textbf{Solo Best-of-3 ($T = 0{,}7$):} przy zużyciu \textbf{6\,422~tokenów} osiągnął \textbf{63{,}10~pkt} w~ocenie ślepego panelu sędziowskiego (mimo $77{,}1\%$ trafień \textit{Ground Truth Pass}), co wynikało z~niższej spójności uzasadnień przy podwyższonej temperaturze próbkowania. Przewaga roju nad \textit{Best-of-3} wyniosła $+25{,}24\text{~pkt}$ (test Wilcoxona $p = 0{,}00064$).
+\end{itemize}
+
+Wyniki te stanowią silne empiryczne potwierdzenie obserwacji Huanga i~in.~\cite{huang2024selfcorrect}: pojedynczy model językowy zmuszony do samokrytyki lub wielokrotnego losowania odpowiedzi bez zewnętrznego audytora i~różnorodności poznawczej nie jest w~stanie dorównać heterogenicznemu zespołowi specjalistów.
+
+\input{tabele/tabela_hipoteza_h2_baselines}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{hipoteza_h2_baselines.png}
+    \caption{Porównanie skuteczności pełnego roju wieloagentowego z~punktami odniesienia pojedynczego modelu (\textit{Solo ReAct}, \textit{Reflexion}, \textit{Best-of-3}) w~ramach hipotezy $H_2$.}
+    \label{fig:h2_baselines}
+\end{figure}
+
+\subsection{Wpływ specyfiki zadania na efektywność inteligencji kolektywnej -- analiza przekrojowa według kategorii}
+
+Rozkład zysku z~kolaboracji wieloagentowej nie jest jednorodny, lecz silnie zależy od złożoności poznawczej problemu oraz jego dziedziny. Analiza według poziomów trudności ujawnia podręcznikowy efekt skalowania:
+\begin{itemize}
+    \item zadania \textbf{Easy} ($N = 10$): wzrost z~$80{,}8\text{~pkt}$ (\textit{Solo}) do $88{,}3\text{~pkt}$ (\textit{Swarm}), czyli $\Delta = +7{,}5\text{~pkt}$;
+    \item zadania \textbf{Medium} ($N = 17$): wzrost z~$69{,}6\text{~pkt}$ do $84{,}3\text{~pkt}$, czyli $\Delta = +14{,}7\text{~pkt}$;
+    \item zadania \textbf{Hard} ($N = 8$): skok z~$69{,}8\text{~pkt}$ aż do \textbf{$96{,}9\text{~pkt}$}, co daje przewagę \textbf{$\Delta = +27{,}08\text{~pkt}$}.
+\end{itemize}
+
+Zależność ta, zilustrowana w~poniższej tabeli oraz na rys.~\ref{fig:trudnosc_skalowanie}, dowodzi, że inteligencja kolektywna najpełniej ujawnia się tam, gdzie pojedynczy model traci spójność wieloetapowego wnioskowania.
+
+\input{tabele/tabela_trudnosci}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.88\textwidth]{trudnosc_skalowanie.png}
+    \caption{Skalowanie przewagi roju wieloagentowego nad agentem \textit{Solo ReAct} w~funkcji poziomu trudności zadania (\textit{Easy}, \textit{Medium}, \textit{Hard}).}
+    \label{fig:trudnosc_skalowanie}
+\end{figure}
+
+Przekrojowa analiza 12 kategorii tematycznych (poniższa tabela oraz rys.~\ref{fig:kategorie} i~\ref{fig:radar}) pozwala wyodrębnić trzy charakterystyczne obszary zachowania systemu:
+\begin{enumerate}
+    \item \textbf{Dominacja roju w~zadaniach wieloetapowych i~narzędziowych:} największe przyrosty odnotowano w~kategoriach \texttt{rag\_local\_docs} ($+58{,}3\text{~pkt}$; m.in. skok z~$8$ do $100\text{~pkt}$ w~\texttt{task\_29\_local\_incident\_response} oraz z~$25$ do $100\text{~pkt}$ w~\texttt{task\_28\_local\_finance\_margin}), \texttt{algorithms\_graph} ($+45{,}8\text{~pkt}$; oba zadania podniesione do $100\text{~pkt}$) oraz \texttt{cryptography\_coding} ($+38{,}9\text{~pkt}$; m.in. \texttt{task\_20\_vigenere\_crypto}: $25 \rightarrow 100\text{~pkt}$ oraz \texttt{task\_16\_obfuscated\_code}: $33 \rightarrow 100\text{~pkt}$). W~tych kategoriach dedykowany podział ról między \texttt{archivist}, \texttt{coder} i~\texttt{qa\_engineer} eliminował błędy ekstrakcji i~obliczeń.
+    \item \textbf{Zysk w~zadaniach pułapkowych i~algorytmicznych:} w~kategorii \texttt{coding\_math} oraz \texttt{physics\_commonsense} rój bezbłędnie rozstrzygał zadania sprawiające trudność pojedynczym modelom (np. \texttt{task\_05\_strawberry}: $42 \rightarrow 100\text{~pkt}$, \texttt{task\_13\_10000th\_prime}: $58 \rightarrow 100\text{~pkt}$, \texttt{task\_10\_trick\_math}: $58 \rightarrow 100\text{~pkt}$).
+    \item \textbf{Obszary podatne na nadmiarową krytykę:} pojedynczy agent okazał się lepszy w~kilku zadaniach o~charakterze prostego wyszukiwania lub ekstrakcji bez złożonej dedukcji, w~szczególności w~kategorii \texttt{web\_osint} (\texttt{task\_15\_cve\_osint}: $100$ vs $25\text{~pkt}$) oraz \texttt{coding\_analytics} (\texttt{task\_18\_json\_data\_extraction}: $100$ vs $58\text{~pkt}$).
+\end{enumerate}
+
+\input{tabele/tabela_kategorii}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{kategorie_porownanie.png}
+    \caption{Porównanie średniej skuteczności \textit{Solo ReAct} i~\textit{Multi-Agent Swarm} w~podziale na 12 kategorii problemowych.}
+    \label{fig:kategorie}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{radar_kompetencji.png}
+    \caption{Wykres radarowy profilu kompetencji poznawczych porównywanych architektur w~poszczególnych domenach.}
+    \label{fig:radar}
+\end{figure}
+
+\subsection{Analiza dynamiki debaty wieloagentowej w funkcji liczby tur}
+
+\subsubsection{Identyfikacja zjawiska konwergencji jakościowej i wzajemnej korekty błędów przez agentów}
+
+Dzięki usprawnieniu logiki Orkiestratora średnia długość konwersacji ustabilizowała się na poziomie \textbf{5{,}83~tury} (przy średnim czasie $77{,}9\text{~s}$ na zadanie), eliminując wielotuwowe zapętlenia. Kluczowym dowodem na rzeczywiste zachodzenie procesu inteligencji kolektywnej jest ewolucja jakości odpowiedzi w~trakcie trwania dyskusji (poniższa tabela oraz rys.~\ref{fig:ewolucja_tur}). Między punktem kontrolnym tury~5 a~zatwierdzoną odpowiedzią końcową odnotowano istotny \textbf{zysk z~debaty wynoszący $+11{,}18\text{~pkt}$}, a~\textbf{wskaźnik samokorekty (Self-Correction Rate) osiągnął 57{,}1\%}. Oznacza to, że w~ponad połowie przypadków wstępna propozycja ulegała merytorycznemu ulepszeniu lub naprawie błędu po interwencji kolejnych specjalistów.
+
+\input{tabele/tabela_ewolucji_debaty}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.88\textwidth]{ewolucja_tur.png}
+    \caption{Ewolucja jakości rozwiązania w~kolejnych etapach debaty wieloagentowej.}
+    \label{fig:ewolucja_tur}
+\end{figure}
+
+Strukturę realnych interakcji między 10 rolami obrazuje macierz przejść roju przedstawiona na rys.~\ref{fig:macierz_przejsc}. Wyraźnie widać na niej dominujące ścieżki współpracy wyłaniające się z~decyzji Orkiestratora: pętlę weryfikacji kodu (\texttt{coder} $\leftrightarrow$ \texttt{qa\_engineer}), przekazywanie zweryfikowanych danych do logika (\texttt{solver}) oraz etap adwersarialnej oceny (\texttt{solver} $\rightarrow$ \texttt{devil} $\rightarrow$ \texttt{critic} $\rightarrow$ \texttt{secretary}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{macierz_przejsc_roju.png}
+    \caption{Empiryczna macierz przejść między rolami agentów sterowana przez Orkiestratora podczas wykonywania zbioru zadań.}
+    \label{fig:macierz_przejsc}
+\end{figure}
+
+\subsubsection{Analiza progu nasycenia oraz przypadków degradacji predykcji w późnych turach debaty}
+
+Zastosowanie reguł wczesnego zatrzymania po werdykcie \texttt{ZATWIERDZAM WYNIK} oraz ograniczenie bezproduktywnych pętli sprawiło, że \textbf{wskaźnik wykolejenia debaty (Derailment Rate) wyniósł 0{,}0\%}. Szczegółowy rozkład źródeł niedoskonałości obu architektur prezentuje poniżej tabela taksonomii błędów. Podczas gdy agent \textit{Solo ReAct} najczęściej zawodził na skutek błędów logicznych, niezweryfikowanych obliczeń lub braku sięgnięcia do lokalnych dokumentów, nieliczne potknięcia roju wynikały głównie z~nadmiernej ostrożności i~kwestionowania prostych, jednoznacznych danych wejściowych w~późniejszych turach.
+
+\input{tabele/tabela_taksonomii_bledow}
+
+\subsection{Badanie wpływu składu zespołu: badanie ablacyjne i porównanie konfiguracji}
+
+Najbardziej jednoznaczny dowód na zasadność heterogenicznej specjalizacji ról dostarczyło pięciopoziomowe badanie ablacyjne ($H_3$) wykonane na $N = 10$ zadaniach diagnostycznych (poniższa tabela oraz rys.~\ref{fig:h3_ablacja}). Stopniowe usuwanie kolejnych grup specjalistów wywołało ściśle monotoniczny spadek jakości predykcji połączony z~liniowym narastaniem odsetka halucynacji:
+\begin{enumerate}
+    \item \textbf{Pełny Rój (10 ról + Orkiestrator):} \textbf{96{,}67~pkt} | odsetek halucynacji: \textbf{0{,}0\%}.
+    \item \textbf{Bez Fact-Checkera i~Security:} \textbf{77{,}51~pkt} ($-19{,}16\text{~pkt}$) | halucynacje: \textbf{10{,}0\%}.
+    \item \textbf{Bez Devil's Advocate (\texttt{deepseek-r1:14b}):} \textbf{70{,}83~pkt} ($-25{,}84\text{~pkt}$) | halucynacje: \textbf{20{,}0\%}.
+    \item \textbf{Bez Programisty i~QA (Czysty Rozum):} \textbf{68{,}34~pkt} ($-28{,}33\text{~pkt}$) | halucynacje: \textbf{30{,}0\%}.
+    \item \textbf{Minimalna Triada (3 agentów):} \textbf{57{,}33~pkt} ($-39{,}34\text{~pkt}$) | halucynacje: \textbf{40{,}0\%}.
+\end{enumerate}
+
+Powyższy profil schodkowy jednoznacznie rozstrzyga kluczowe pytanie projektowe: wysoka skuteczność systemu wieloagentowego nie wynika z~samego faktu zwielokrotnienia liczby wywołań LLM, lecz ze współdziałania trzech uzupełniających się filarów -- empirycznej weryfikacji kodem (\texttt{coder}+\texttt{qa\_engineer}), adwersarialnej krytyki założeń (\texttt{devil}) oraz strażników faktografii i~bezpieczeństwa (\texttt{fact\_checker}+\texttt{security\_auditor}). Usunięcie samego \textit{Devil's Advocate} obniżyło wynik aż o~$25{,}84\text{~pkt}$ i~podniosło halucynacje z~$0\%$ do $20\%$, co bezpośrednio potwierdza jego rolę w~przełamywaniu konformizmu grupowego.
+
+\input{tabele/tabela_ablacji_h3}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{hipoteza_h3_ablacja.png}
+    \caption{Wyniki badania ablacyjnego ($H_3$, $N = 10$): wpływ usuwania wyspecjalizowanych ról na jakość predykcji oraz odsetek halucynacji.}
+    \label{fig:h3_ablacja}
+\end{figure}
+
+\subsection{Analiza kompromisu między jakością predykcji a kosztem obliczeniowym}
+
+\subsubsection{Efektywność tokenowa, czasowa i budżet pamięci VRAM}
+
+Wzrost jakości predykcji w~czystym trybie wieloagentowym wiąże się ze znaczącym narzutem obliczeniowym. Pełny rój zużywał średnio \textbf{13\,983~tokeny} na zadanie wobec \textbf{1\,699~tokenów} dla \textit{Solo ReAct} (narzut $8{,}23\times$), co przekładało się na $5{,}08$-krotnie dłuższy czas wykonania (średnio $77{,}9\text{~s}$ wobec ok. $15{,}3\text{~s}$).
+
+Pod kątem wykonalności sprzętowej (hipoteza $H_4$) telemetria z~\texttt{nvidia-smi} wykazała średnią zajętość pamięci karty NVIDIA RTX~5080 na poziomie \textbf{15\,804~MiB} oraz szczytowe zużycie \textbf{15\,820~MiB} przy dostępnej pojemności \textbf{16\,303~MiB} (ok. $97\%$ saturacji bufora GDDR7). Po przeliczeniu binarnych jednostek raportowanych przez sterownik NVIDIA ($15\,820 / 1024 = \mathbf{15{,}45\text{~GiB}}$) system zmieścił się poniżej założonego progu $15{,}50\text{~GiB}$ ($15\,872\text{~MiB}$) i~przez ponad 3{,}3 godziny ciągłej rotacji 7 modeli (8B--14B Q4\_K\_M przy \texttt{keep\_alive=5m}) nie odnotował ani jednego błędu \textit{Out-of-Memory}. Jest to istotna obserwacja inżynierska: klasa 16~GB VRAM stanowi dokładną dolną granicę lokalnej wykonalności dla tak rozbudowanego heterogenicznego roju (na układach 12~GB system wymagałby agresywnego przeładowywania wag lub mniejszych modeli).
+
+\subsubsection{Identyfikacja konfiguracji optymalnych w sensie Pareto i analiza architektur kaskadowych}
+
+Relację kosztu obliczeniowego do jakości predykcji w~przestrzeni wielokryterialnej przedstawia wykres frontu Pareto (rys.~\ref{fig:pareto}) oraz symulacja pięciu polityk routingu kaskadowego (poniższa tabela i~rys.~\ref{fig:kaskada}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{pareto_koszt_wynik.png}
+    \caption{Analiza optymalności w~sensie Pareto w~przestrzeni koszt obliczeniowy -- jakość predykcji.}
+    \label{fig:pareto}
+\end{figure}
+
+Najważniejszym odkryciem wdrożeniowym pracy jest efektywność \textbf{Kaskady Dwustopniowej z~bramką weryfikacyjną (\textit{Verifier Gate})}. Kierując proste i~pewne odpowiedzi bezpośrednio na wyjście z~\textit{Solo ReAct}, a~eskalując do pełnego roju wyłącznie zadania obarczone niepewnością lub wykrytym błędem, polityka ta osiągnęła średni wynik \textbf{91{,}19~pkt} przy średnim zużyciu zaledwie \textbf{6\,775~tokenów}. Tym samym kaskada dwustopniowa \textbf{zdominowała w~sensie Pareto czysty rój} ($88{,}33\text{~pkt}$, $13\,983\text{~tok}$): zapewniła jakość wyższą o~$+2{,}86\text{~pkt}$ przy jednoczesnym ograniczeniu zużycia tokenów o~\textbf{51{,}6\%} i~przyspieszeniu działania o~\textbf{1{,}84$\times$}. Co istotne, z~punktu widzenia optymalności Pareto wyraźnie zdominowane okazały się również warianty \textit{Solo Reflexion} ($73{,}57\text{~pkt}$, $4\,273\text{~tok}$) i~\textit{Solo Best-of-3} ($63{,}10\text{~pkt}$, $6\,422\text{~tok}$), które przy koszcie porównywalnym z~kaskadą trudnościową ($79{,}05\text{~pkt}$, $4\,805\text{~tok}$) lub dwustopniową ($91{,}19\text{~pkt}$, $6\,775\text{~tok}$) oferowały drastycznie niższą skuteczność.
+
+\input{tabele/tabela_architektury_kaskadowej}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{rozklad_wynikow_i_kaskada.png}
+    \caption{Rozkład wyników punktowych oraz porównanie efektywności pięciu polityk routingu kaskadowego.}
+    \label{fig:kaskada}
+\end{figure}
+
+\subsection{Studium przypadków z laboratorium oraz dyskusja zagrożeń dla trafności badań}
+
+Inspekcja szczegółowych transkrypcji HTML zapisanych w~module \textit{Task Lab} pozwala wyjaśnić mechanizmy stojące za statystykami zagregowanymi (pełne zestawienie wyników wszystkich 35 zadań zamieszczono w~tabeli na końcu niniejszego rozdziału):
+\begin{itemize}
+    \item \textbf{Przypadek pozytywnej synergii (\texttt{task\_29\_local\_incident\_response}, RAG lokalny -- Solo: 8~pkt, Swarm: 100~pkt):} pojedynczy agent nie sięgnął po odpowiedni wpis z~lokalnej dokumentacji i~wygenerował ogólnikową, nietrafioną procedurę. W~roju Orkiestrator już w~pierwszym kroku delegował zapytanie do wyspecjalizowanego \texttt{archivist} (\texttt{mistral-nemo:12b}), który wyodrębnił dokładne zapisy wewnętrzne narzędziem \texttt{LOCAL\_DOC}, a~\texttt{solver} i~\texttt{critic} zweryfikowali kompletność odpowiedzi.
+    \item \textbf{Przypadek samokorekty obliczeniowej (\texttt{task\_20\_vigenere\_crypto} oraz \texttt{task\_32\_knapsack\_optimization} -- Solo: 25 i~42~pkt, Swarm: 100~pkt):} pojedynczy model popełniał błędy w~iteracji po tablicy lub ręcznej arytmetyce modulo. W~roju \texttt{coder} (\texttt{qwen2.5-coder:14b}) zaimplementował deterministyczny skrypt Pythona, \texttt{qa\_engineer} zweryfikował wynik uruchomienia w~piaskownicy, a~\texttt{devil} potwierdził brak przypadków brzegowych.
+    \item \textbf{Przypadek zjawiska \textit{overthinkingu} (\texttt{task\_15\_cve\_osint} -- Solo: 100~pkt, Swarm: 25~pkt):} w~prostym zadaniu weryfikacji konkretnej podatności CVE agent \textit{Solo ReAct} poprawnie zwrócił bezpośrednią odpowiedź w~$11{,}9\text{~s}$. W~systemie wieloagentowym wprowadzenie nadmiarowego sceptycyzmu w~kolejnych turach podważyło pierwotny fakt i~doprowadziło do niepoprawnej rewizji. Przypadek ten bezpośrednio tłumaczy, dlaczego \textit{Kaskada Dwustopniowa} ($91{,}19\text{~pkt}$) przewyższyła nawet $100\%$ aktywacji roju ($88{,}33\text{~pkt}$): wczesne wyjście przez bramkę weryfikacyjną chroni poprawne odpowiedzi proste przed przeanalizowaniem.
+\end{itemize}
+
+\subsubsection*{Zagrożenia dla trafności badań (\textit{Threats to Validity})}
+
+Rzetelna interpretacja uzyskanych wyników wymaga wskazania czterech kluczowych ograniczeń przeprowadzonego eksperymentu:
+\begin{enumerate}
+    \item \textbf{Trafność zewnętrzna (rozmiar próby i~klasa modeli):} badanie objęło $N = 35$ zadań głównych oraz $N = 10$ zadań w~eksperymencie ablacyjnym, zrealizowanych na lokalnych modelach otwartoźródłowych 8B--14B w~kwantyzacji Q4\_K\_M. Dla wielkoskalowych modeli chmurowych klasy \textit{frontier} granica opłacalności roju względem pojedynczego wywołania może przebiegać wyżej w~skali trudności zadań.
+    \item \textbf{Trafność wewnętrzna (symulacja bramki kaskadowej):} wyniki polityk kaskadowych (w~szczególności \textit{Verifier Gate} $= 91{,}19\text{~pkt}$) stanowią analizę symulacyjną \textit{post-hoc} opartą na zgromadzonych przebiegach i~wyznaczają praktyczny potencjał górny routingu; w~systemie produkcyjnym rzeczywista skuteczność kaskady zależy dodatkowo od precyzji i~narzutu obliczeniowego samego klasyfikatora bramki.
+    \item \textbf{Trafność konstrukcyjna (ewaluacja LLM-as-a-Judge):} mimo zastosowania ślepego panelu trzech niezależnych sędziów (zgodność Kendalla $W = 0{,}573$, $p = 0{,}0057$) oraz deterministycznej weryfikacji \textit{Ground Truth}, oceny modeli językowych mogą wykazywać szczątkową wrażliwość na styl i~strukturę wypowiedzi (widoczną m.in. w~rozbieżności między \textit{GT Pass} a~oceną panelu dla \textit{Best-of-3}).
+    \item \textbf{Wrażliwość na konfigurację pamięci GPU:} praca w~reżimie $97\%$ zajętości pamięci VRAM ($15{,}45\text{~GiB} / 15{,}92\text{~GiB}$) sprawia, że czas całkowity obejmuje okresowe przełączanie wag między modelami (parametr \texttt{keep\_alive=5m}); zmiana konfiguracji buforowania lub pojemności karty wpłynie na bezwzględną latencję inferencji.
+\end{enumerate}
+
+\input{tabele/tabela_wynikow}

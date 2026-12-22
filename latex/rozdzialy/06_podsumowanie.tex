@@ -1,0 +1,51 @@
+\section{Podsumowanie i wnioski końcowe}
+
+\subsection{Syntetyczne podsumowanie wyników prac konstrukcyjnych i badawczych}
+
+W~ramach niniejszej pracy magisterskiej zrealizowano pełny cykl badawczo-inżynieryjny poświęcony zjawisku inteligencji kolektywnej w~systemach wieloagentowych opartych na lokalnych modelach językowych. W~warstwie konstrukcyjnej zaprojektowano i~zaimplementowano kompletną platformę \textit{AgentsBenchmark} (Python, Vue~3, Vuetify, Ollama), integrującą silnik orkiestracji wieloagentowej, izolowany rejestr narzędzi, telemetrię sprzętową GPU, odporny na awarie mechanizm punktów kontrolnych JSONL, ślepy panel trzech sędziów oraz zautomatyzowany potok statystyczno-publikacyjny.
+
+W~warstwie badawczej przeprowadzono 4-etapowy maraton eksperymentalny (202{,}6~minuty, ok. 145 uruchomień na karcie NVIDIA GeForce RTX~5080) na ustandaryzowanym zbiorze 35 zadań w~12 kategoriach problemowych. Porównano heterogeniczny rój (Orkiestrator + 10 wyspecjalizowanych ról opartych na 7 lokalnych modelach 8B--14B Q4\_K\_M) z~trzema punktami odniesienia pojedynczego modelu (\textit{Solo ReAct}, \textit{Solo Reflexion}, \textit{Solo Best-of-3}), wykonano 5-poziomowe badanie ablacyjne oraz przeprowadzono wielokryterialną analizę frontu Pareto i~hybrydowych architektur kaskadowych.
+
+\subsection{Weryfikacja tezy głównej oraz hipotez szczegółowych}
+
+Zgromadzony materiał empiryczny pozwala na jednoznaczne pozytywne zweryfikowanie **głównej tezy pracy**. Kolaboracja heterogenicznego zespołu kompaktowych modeli otwartoźródłowych (8B--14B) w~architekturze moderowanej debaty istotnie przewyższa skutecznością zarówno pojedynczy model z~narzędziami, jak i~warianty o~zwiększonym budżecie inferencji (\textit{Reflexion}, \textit{Best-of-3}), a~w~połączeniu z~dwustopniowym routingiem kaskadowym wyznacza dominujący punkt optymalności w~przestrzeni koszt--jakość. Zbiorcze zestawienie weryfikacji czterech hipotez badawczych przedstawia tabela~\ref{tab:weryfikacja_hipotez}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Syntetyczne zestawienie weryfikacji hipotez badawczych ($H_1$--$H_4$).}
+    \label{tab:weryfikacja_hipotez}
+    \begin{tabularx}{\textwidth}{l l X}
+        \toprule
+        \textbf{ID} & \textbf{Werdykt} & \textbf{Uzasadnienie empiryczne} \\
+        \midrule
+        $H_1$ & \textbf{Potwierdzona} & Średnia przewaga roju nad \textit{Solo ReAct} wyniosła $\Delta = +15{,}47\text{~pkt}$ ($88{,}33$ vs $72{,}86\text{~pkt}$; Wilcoxon $p = 0{,}0175$, $d = 0{,}448$, Bootstrap 95\% CI: $[+4{,}27,\; +26{,}68]$) i~rosła monotonicznie z~trudnością zadania (dla \textit{Hard}: $\Delta = +27{,}08\text{~pkt}$). \\
+        \addlinespace
+        $H_2$ & \textbf{Potwierdzona} & Rój istotnie pokonał \textit{Solo Reflexion} ($+14{,}76\text{~pkt}$, $p = 0{,}0198$) oraz \textit{Solo Best-of-3} ($+25{,}24\text{~pkt}$, $p = 0{,}00064$). \textit{Kaskada Dwustopniowa} osiągnęła $91{,}19\text{~pkt}$, redukując zużycie tokenów o~$51{,}6\%$ i~przyspieszając wykonanie $1{,}84\times$. \\
+        \addlinespace
+        $H_3$ & \textbf{Potwierdzona} & Badanie ablacyjne wykazało monotoniczny spadek wyniku z~$96{,}67\text{~pkt}$ (pełny rój) do $57{,}33\text{~pkt}$ (minimalna triada) oraz liniowy wzrost halucynacji ($0\% \rightarrow 40\%$). Wskaźnik samokorekty wyniósł $57{,}1\%$, zysk z~debaty $+11{,}18\text{~pkt}$, a~wskaźnik wykolejenia $0{,}0\%$. \\
+        \addlinespace
+        $H_4$ & \textbf{Potwierdzona} & Szczytowe zużycie pamięci na karcie RTX~5080 (16~GB) wyniosło $15\,820\text{~MiB} = 15{,}45\text{~GiB}$ (poniżej progu $15{,}50\text{~GiB} = 15\,872\text{~MiB}$, średnio $15\,804\text{~MiB}$), przy zerowej liczbie błędów \textit{Out-of-Memory} przez 202{,}6~minuty ciągłej pracy. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Wytyczne inżynierskie dotyczące projektowania kosztowo-efektywnych systemów wieloagentowych}
+
+Na podstawie uzyskanych wyników sformułowano pięć praktycznych rekomendacji dla architektów projektujących produkcyjne systemy wieloagentowe w~infrastrukturze lokalnej (\textit{on-premise}):
+\begin{enumerate}
+    \item \textbf{Stosowanie architektur kaskadowych zamiast bezwarunkowego wywoływania roju:} kierowanie wszystkich zapytań do pełnego zespołu generuje $8$-krotny narzut tokenowy i~naraża proste zadania faktograficzne na zjawisko \textit{overthinkingu}. Routing dwustopniowy z~bramką weryfikacyjną podnosi końcową jakość przy jednoczesnym cięciu kosztów o~połowę.
+    \item \textbf{Priorytet dla specjalizacji narzędziowej i~ról adwersarialnych:} w~ograniczonym budżecie ról nie należy rezygnować z~pary \textit{Coder + QA} (weryfikacja deterministyczna) ani z~roli \textit{Devil's Advocate} (zasilanej modelem rozumującym), gdyż ich usunięcie powoduje największą degradację jakości ($-25{,}8$ do $-28{,}3\text{~pkt}$) i~skokowy wzrost halucynacji.
+    \item \textbf{Odrzucenie naiwnej samokorekty bez zewnętrznego sygnału zwrotnego:} metoda \textit{Reflexion} na pojedynczym modelu zużywa $2{,}5\times$ więcej tokenów przy znikomym zysku ($+0{,}71\text{~pkt}$); znacznie wyższą stopę zwrotu obliczeniowego daje wprowadzenie osobnego modelu krytycznego lub uruchomienie kodu w~piaskownicy.
+    \item \textbf{Twarda kontrola Orkiestratora:} egzekwowanie jednoznacznego formatu decyzji wyboru mówcy, blokada powtórzeń oraz jawny sygnał zakończenia debaty (\texttt{ZATWIERDZAM WYNIK}) utrzymują średnią długość interakcji poniżej 6~tur i~całkowicie eliminują wykolejenia konwersacji.
+    \item \textbf{Dobór sprzętu do heterogenicznych rojów lokalnych:} dla równoległego utrzymywania i~rotacji modeli klasy 8B--14B w~kwantyzacji Q4\_K\_M absolutnym minimum zapewniającym stabilną pracę bez błędów OOM jest karta graficzna z~16~GB pamięci VRAM.
+\end{enumerate}
+
+\subsection{Kierunki dalszych badań}
+
+Naturalnym rozwinięciem zaprezentowanych badań oraz platformy \textit{AgentsBenchmark} są cztery kierunki prac przyszłych:
+\begin{itemize}
+    \item \textbf{Implementacja produkcyjnego, lekkiego klasyfikatora bramki kaskadowej (\textit{learned router}):} zastąpienie analizy symulacyjnej wytrenowanym małym modelem (np. klasy 1B--3B lub klasyfikatorem cech niepewności log-prawdopodobieństw), szacującym w~czasie rzeczywistym ryzyko błędu odpowiedzi \textit{Solo ReAct}.
+    \item \textbf{Dynamiczny dobór podzbioru ról w~locie:} zamiast aktywować stałą pulę 10 specjalistów, Orkiestrator mógłby na etapie klasyfikacji zadania dobierać minimalny podzbiór wymaganych kompetencji (np. samą ścieżkę \texttt{archivist} $\rightarrow$ \texttt{solver} dla zapytań RAG), co dodatkowo obniży narzut przełączania modeli w~pamięci VRAM.
+    \item \textbf{Rozszerzenie porównania o~modele chmurowe klasy \textit{frontier} oraz mniejsze modele 3B--7B:} zbadanie, jak przesuwa się front Pareto, gdy punktem odniesienia jest komercyjny model wielkoskalowy lub rój złożony wyłącznie z~ultrakompaktowych modeli krawędziowych (\textit{edge AI}).
+    \item \textbf{Analiza równoległego wykonywania gałęzi debaty na konfiguracjach wielokartowych (multi-GPU):} zbadanie możliwości redukcji czasu oczekiwania (\textit{wall-clock latency}) poprzez równoległe odpytywanie niezależnych audytorów (\texttt{fact\_checker}, \texttt{security\_auditor}, \texttt{devil}) w~tej samej rundzie.
+\end{itemize}

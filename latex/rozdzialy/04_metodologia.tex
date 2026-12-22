@@ -1,0 +1,230 @@
+\section{Metodologia badań}
+
+Kluczowym pytaniem badawczym we współczesnej literaturze systemów wieloagentowych jest rozstrzygnięcie, czy wyższa skuteczność roju (\textit{Multi-Agent Swarm}) wynika z~rzeczywistej synergii kognitywnej i~specjalizacji ról, czy jest jedynie artefaktem zwiększonego budżetu obliczeniowego w~fazie wnioskowania (ang. \textit{Test-Time Compute Scaling}). Aby odpowiedzieć na to pytanie z~zachowaniem pełnego rygoru metodologicznego i~replikowalności, zaprojektowano czteroetapowy protokół eksperymentalny weryfikujący hipotezy $H_1$--$H_4$.
+
+\subsection{Specyfikacja środowiska sprzętowo-programowego i profilowania GPU}
+
+Wszystkie eksperymenty wykonano lokalnie na pojedynczej stacji roboczej z~konsumenckim akceleratorem opartym na architekturze NVIDIA Blackwell, bez korzystania z~zewnętrznych chmurowych API inferencyjnych. Wyeliminowało to zmienność opóźnień sieciowych oraz ryzyko niejawnych aktualizacji wag modeli, zapewniając spójne warunki pomiaru latencji i~pamięci. Parametry stanowiska zestawiono w~tabeli~\ref{tab:srodowisko}.
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \footnotesize
+    \caption{Specyfikacja środowiska sprzętowo-programowego i parametrów profilowania.}
+    \label{tab:srodowisko}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Komponent / Parametr} & \textbf{Specyfikacja} \\
+        \midrule
+        Procesor (CPU) & AMD Ryzen 7 9800X3D \\
+        Karta graficzna (GPU) & NVIDIA GeForce RTX 5080 (architektura Blackwell, 16~GB GDDR7; 16\,303~MiB wg \texttt{nvidia-smi}) \\
+        Pamięć operacyjna (RAM) & 64~GB DDR5 6000~MHz \\
+        Serwer inferencji LLM & Ollama (lokalny serwer HTTP, tryb \texttt{keep\_alive=5m}) \\
+        Pula modeli w~roju & 7 heterogenicznych modeli otwartoźródłowych (8B--14B, kwantyzacja Q4\_K\_M) \\
+        Telemetria sprzętowa & Moduł \texttt{HardwareProfiler}: próbkowanie \texttt{used\_vram\_mb}, \texttt{free\_vram\_mb}, \texttt{temperature\_c}, \texttt{utilization\_pct} oraz przepustowości ($\mathrm{Tokens/s}$) w~każdej turze \\
+        Analiza KV-Cache i~limity & Kontekst $1\,000$--$16\,000$~tokenów; maksymalny limit 15~tur na zadanie \\
+        Łączny czas maratonu ($H_1$--$H_4$) & 202{,}6~minuty (ok. 145 uruchomień systemów agentowych, 0 błędów OOM) \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+W~celu odniesienia lokalnego zużycia zasobów do realiów wdrożeń komercyjnych wprowadzono pomocniczą metrykę \textbf{kosztu ekwiwalentnego} (ang. \textit{shadow pricing}, w~USD), wyliczaną deterministycznie na podstawie liczby tokenów wejściowych i~wyjściowych według stawek referencyjnych API. Metryka ta nie stanowi rzeczywistej opłaty w~lokalnym środowisku \textit{Ollama}, lecz służy jako ujednolicony wskaźnik ważonego kosztu tokenowego.
+
+\subsection{Formalny model architektur badawczych i konfiguracja zespołów}
+
+\subsubsection{Formalizacja grafu roju oraz zrównanie budżetu obliczeniowego (Baselines)}
+
+Badany rój wieloagentowy formalizowany jest jako sterowany graf kognitywny $G = (V, E)$, w~którym zbiór wierzchołków obejmuje koordynatora oraz 10 wyspecjalizowanych agentów:
+\begin{equation}
+    V = \bigl\{v_{\mathrm{orch}}, v_{\mathrm{analyst}}, v_{\mathrm{archivist}}, v_{\mathrm{coder}}, v_{\mathrm{qa}}, v_{\mathrm{sec}}, v_{\mathrm{fact}}, v_{\mathrm{solver}}, v_{\mathrm{devil}}, v_{\mathrm{critic}}, v_{\mathrm{secr}}\bigr\},
+    \label{eq:swarm_vertices}
+\end{equation}
+natomiast $E \subseteq V \times V$ oznacza zbiór dopuszczalnych krawędzi przekazywania sterowania. W~odróżnieniu od statycznych łańcuchów liniowych, wybór kolejnego mówcy $v_{t+1} \in V$ w~turze $t$ jest dynamiczną funkcją historii dyskusji $H_t$, treści zadania $Q$ oraz aktualnego agenta $v_t$:
+\begin{equation}
+    v_{t+1} = \operatorname{Orchestrator}(H_t, Q, v_t).
+    \label{eq:orchestrator_fn}
+\end{equation}
+Zbiorcze zachowanie routingu w~całym eksperymencie charakteryzuje empiryczna macierz przejść Markowa $P(v_{t+1} \mid v_t)$ wyznaczana na podstawie zarejestrowanych trajektorii.
+
+Aby wykluczyć zarzut, że przewaga roju wynika wyłącznie z~większej liczby wygenerowanych tokenów, zaimplementowano trzy punkty odniesienia (\textit{Compute \& Token Parity Baselines}) na pojedynczym modelu:
+\begin{enumerate}
+    \item \textbf{Solo ReAct (Baseline $B_1$):} kanoniczna pętla ReAct \cite{yao2023react} realizująca w~każdym kroku $t$ trójkę:
+    \begin{equation}
+        \tau_t = \bigl(\mathrm{Thought}_t,\; \mathrm{Action}_t,\; \mathrm{Observation}_t\bigr),
+        \label{eq:react_step}
+    \end{equation}
+    z~dostępem do interpretera Python, kalkulatora symbolicznego oraz wyszukiwarek (niski budżet obliczeniowy, pojedynczy przebieg).
+    \item \textbf{Solo Best-of-$N$ / Self-Consistency (\texttt{SoloBestOfNRunner}, Baseline $B_2$):} generuje $N = 3$ niezależne trajektorie rozwiązania przy podwyższonej temperaturze ($T = 0{,}7$) i~odrębnych ziarnach generatora liczb losowych (RNG), po czym dedykowany prompt selekcyjny syntetyzuje najlepszą odpowiedź, eliminując losowe błędy pojedynczej próby.
+    \item \textbf{Solo Reflexion (\texttt{SoloReflexionRunner}, Baseline $B_3$):} trzyetapowy cykl werbalnej samokorekty \cite{shinn2023reflexion}: (1)~wygenerowanie szkicu rozwiązania, (2)~wymuszenie roli wewnętrznego krytyka (\textit{Self-Critique}) punktującego luki logiczne i~błędy założeń oraz (3)~zredagowanie poprawionej odpowiedzi końcowej.
+\end{enumerate}
+
+\subsubsection{Konfiguracja pełnego roju oraz metodyka badania ablacyjnego}
+
+Pełny rój wieloagentowy (\texttt{full\_swarm}), zdefiniowany w~\texttt{config/agents.json}, integruje 7 heterogenicznych modeli otwartoźródłowych (8B--14B) dobranych według specjalizacji kompetencyjnych (tabela~\ref{tab:konfiguracja_roju}).
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \footnotesize
+    \caption{Konfiguracja pełnego roju wieloagentowego (\texttt{config/agents.json}): przypisanie ról, modeli Ollama oraz uprawnień narzędziowych.}
+    \label{tab:konfiguracja_roju}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.9cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Agent (ID / Rola)} & \textbf{Model (Ollama)} & \textbf{Zakres odpowiedzialności i narzędzia} \\
+        \midrule
+        \texttt{orchestrator}\newline\textit{Discussion Manager} & \texttt{qwen2.5:14b} & Sterowanie grafem $G=(V,E)$; deterministyczny wybór kolejnego mówcy (1 słowo: ID agenta). \\
+        \addlinespace[2pt]
+        \texttt{analyst}\newline\textit{Information Analyst} & \texttt{gemma2:9b} & Zbieranie faktów zewnętrznych (narzędzie \texttt{SEARCH}); synteza danych bez wydawania werdyktu. \\
+        \addlinespace[2pt]
+        \texttt{archivist}\newline\textit{Local Data Archivist} & \texttt{mistral-nemo:12b} & Wyłączny dostęp do lokalnej bazy dokumentów (narzędzie \texttt{LOCAL\_DOC}); ekstrakcja procedur. \\
+        \addlinespace[2pt]
+        \texttt{coder}\newline\textit{Python Developer} & \texttt{qwen2.5-coder:14b} & Weryfikacja hipotez kodem i~obliczeniami (sandbox Python, narzędzie \texttt{CALC}). \\
+        \addlinespace[2pt]
+        \texttt{qa\_engineer}\newline\textit{QA Engineer / Debugger} & \texttt{qwen2.5-coder:14b} & Analiza wyników wykonania kodu, diagnoza błędów \textit{Traceback}, kontrola przypadków brzegowych. \\
+        \addlinespace[2pt]
+        \texttt{security\_auditor}\newline\textit{Security \& AppSec Auditor} & \texttt{qwen2.5:14b} & Audyt podatności (m.in. CWE-89), kryptografii, tokenów JWT i~zasad bezpiecznego kodowania. \\
+        \addlinespace[2pt]
+        \texttt{fact\_checker}\newline\textit{Scientific Fact-Checker} & \texttt{phi4:latest} & Weryfikacja zgodności z~prawami fizyki, jednostkami, spójnością matematyczną i~granicami sensu. \\
+        \addlinespace[2pt]
+        \texttt{solver}\newline\textit{Chief Logician} & \texttt{phi4:latest} & Synteza ustaleń analitycznych i~wyników kodu w~spójne, krokowe rozwiązanie problemu. \\
+        \addlinespace[2pt]
+        \texttt{devil}\newline\textit{Devil's Advocate} & \texttt{deepseek-r1:14b} & Adwersarialne podważanie ukrytych założeń i~paradygmatu rozwiązania w~celu wykrycia luk. \\
+        \addlinespace[2pt]
+        \texttt{critic}\newline\textit{Lead Reviewer} & \texttt{qwen2.5:14b} & Końcowa recenzja merytoryczna po starciu ze sceptykami; słowo kluczowe \texttt{ZATWIERDZAM WYNIK}. \\
+        \addlinespace[2pt]
+        \texttt{secretary}\newline\textit{Secretary} & \texttt{llama3.1:8b} & Redakcja czystej, zwięzłej odpowiedzi końcowej pozbawionej szumu wewnętrznej debaty. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+W~celu zmierzenia wkładu krańcowego poszczególnych grup specjalistów (hipoteza $H_3$) zdefiniowano pięć wariantów w~badaniu ablacyjnym (moduł \texttt{src/benchmark/ablation.py}, podzbiór $N = 10$ zadań diagnostycznych), zestawionych w~tabeli~\ref{tab:warianty_ablacji}. Mechanizm routingu (\texttt{create\_ablation\_runner}) automatycznie dostosowuje dozwolone przejścia grafu po wykluczeniu wskazanych wierzchołków.
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \footnotesize
+    \caption{Formalna macierz pięciu wariantów badania ablacyjnego ($H_3$).}
+    \label{tab:warianty_ablacji}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{3.7cm} >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Wariant (ID / Nazwa)} & \textbf{Wykluczone role} & \textbf{Weryfikowane pytanie badawcze} \\
+        \midrule
+        \texttt{full\_swarm}\newline Pełny Rój (10 ról) & Brak (układ referencyjny) & Stan wyjściowy pełnej specjalizacji poznawczej. \\
+        \addlinespace[3pt]
+        \texttt{no\_fact\_checker}\newline Bez Weryfikatorów & \texttt{fact\_checker},\newline\texttt{security\_auditor} & Wpływ braku dedykowanych audytorów na błędy fizykalne i~luki bezpieczeństwa. \\
+        \addlinespace[3pt]
+        \texttt{no\_devil}\newline Bez Adwokata Diabła & \texttt{devil} & Czy brak sceptyka zwiększa uległość (\textit{sycophancy}) i~konformizm grupowy? \\
+        \addlinespace[3pt]
+        \texttt{no\_coder\_qa}\newline Czysty Rozum & \texttt{coder},\newline\texttt{qa\_engineer} & Czy debata czysto werbalna potrafi zastąpić deterministyczną egzekucję kodu? \\
+        \addlinespace[3pt]
+        \texttt{minimal\_triad}\newline Minimalna Triada & Wszystkie prócz \texttt{orch}, \texttt{solver}, \texttt{secr} & Czy podział pracy na 10 ról jest uzasadniony względem prostej struktury 3-agentowej? \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Struktura i taksonomia zbioru zadań testowych}
+
+\subsubsection{Charakterystyka kategorii problemowych}
+
+Ewaluację oparto na zbiorze \texttt{config/tasks.json} liczącym \textbf{$N = 35$ zadań}, podzielonych na \textbf{12 kategorii tematycznych} oraz \textbf{3 poziomy trudności}: \textit{Easy} ($N = 10$), \textit{Medium} ($N = 17$) oraz \textit{Hard} ($N = 8$). Zestawienie kategorii prezentuje tabela~\ref{tab:taksonomia_zadan}.
+
+\begin{table}[htbp]
+    \centering
+    \singlespacing
+    \footnotesize
+    \caption{Taksonomia zbioru 35 zadań testowych wykorzystanych w badaniach empirycznych.}
+    \label{tab:taksonomia_zadan}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} c >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Kategoria} & \textbf{Liczba ($n$)} & \textbf{Zakres merytoryczny i przykładowe zadania} \\
+        \midrule
+        \texttt{coding\_math} & 6 & Obliczenia algorytmiczne i~teoria liczb (\texttt{fibonacci\_sum}, \texttt{collatz\_conjecture}, \texttt{10000th\_prime}, \texttt{perfect\_numbers}) \\
+        \texttt{coding\_analytics} & 4 & Ekstrakcja danych, statystyka i~analiza struktur (\texttt{json\_data\_extraction}, \texttt{anagram\_groups}, \texttt{sundays\_20th\_century}) \\
+        \texttt{sysadmin\_security} & 4 & Parsowanie logów, podsieci IP, harmonogramy i~tokeny (\texttt{log\_parsing}, \texttt{subnetting}, \texttt{cron\_logic}, \texttt{jwt\_token\_decoding}) \\
+        \texttt{physics\_commonsense} & 3 & Zagadki fizyczne i~pułapki intuicyjne (\texttt{helium}, \texttt{relativity}, \texttt{trick\_math}) \\
+        \texttt{math\_probability} & 3 & Rachunek prawdopodobieństwa i~symulacje (\texttt{monty\_hall\_100}, \texttt{probability\_boy}, \texttt{monte\_carlo\_pi}) \\
+        \texttt{coding\_logic} & 3 & Weryfikacja reguł, wyrażeń regularnych i~sanitaryzacja (\texttt{code\_injection}, \texttt{regex\_ipv4\_validation}, \texttt{noise\_data\_sanitization}) \\
+        \texttt{cryptography\_coding} & 3 & Dekodowanie, szyfry i~analiza zaciemnionego kodu (\texttt{crypto\_base64\_xor}, \texttt{obfuscated\_code}, \texttt{vigenere\_crypto}) \\
+        \texttt{rag\_local\_docs} & 3 & Wnioskowanie na lokalnej bazie wiedzy (\texttt{local\_finance\_margin}, \texttt{local\_incident\_response}, \texttt{local\_project\_gamma\_access}) \\
+        \texttt{algorithms\_graph} & 2 & Optymalizacja kombinatoryczna i~grafy (\texttt{graph\_routing}, \texttt{knapsack\_optimization}) \\
+        \texttt{web\_osint} & 2 & Wyszukiwanie i~weryfikacja podatności CVE (\texttt{cve\_osint}, \texttt{osint\_heartbleed\_cve}) \\
+        \texttt{pure\_logic} & 1 & Czyste wnioskowanie dedukcyjne (\texttt{logic\_grid}) \\
+        \texttt{appsec\_code\_review} & 1 & Audyt bezpieczeństwa kodu źródłowego (\texttt{sql\_injection\_defense}) \\
+        \midrule
+        \textbf{Razem} & \textbf{35} & \textbf{Podział trudności: Easy ($10$), Medium ($17$), Hard ($8$)} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsubsection{Podwójnie ślepy panel sędziowski oraz taksonomia błędów roju}
+
+W~celu wyeliminowania stronniczości pojedynczego sędziego, efektu autorytetu (\textit{authority bias}) oraz obciążenia kolejnością prezentacji (\textit{position/recency bias}) \cite{zheng2023judging} wdrożono dwutorowy protokół oceny:
+\begin{enumerate}
+    \item \textbf{Deterministyczna weryfikacja \textit{Ground Truth} (\texttt{ground\_truth.py}):} automatyczne sprawdzenie zgodności wyniku z~wzorcem referencyjnym (\textit{GT Pass}), stanowiące również punkt odniesienia w~audycie kalibracji panelu sędziowskiego.
+    \item \textbf{Podwójnie ślepy panel trzech sędziów (\textit{Position-Debiased Blind LLM Jury}, \texttt{jury.py}):} odpowiedzi porównywanych architektur są prezentowane pod anonimowymi etykietami \texttt{KANDYDAT W1--W4} w~deterministycznie zrandomizowanej kolejności wyznaczanej na podstawie skrótu MD5 treści zapytania. Oceny w~skali $[0, 100]$ przyznają niezależnie trzy zróżnicowane modele sędziowskie: \textbf{Phi-4}, \textbf{Qwen~2.5} oraz \textbf{Mistral-NeMo}. Spójność rankingu $m = 3$ sędziów weryfikuje współczynnik zgodności Kendalla $W$ z~poprawką na rangi wiązane \cite{kendall1939}:
+    \begin{equation}
+        W = \frac{12 \sum_{i=1}^{N} \left(R_i - \bar{R}\right)^2}{m^2 (N^3 - N) - m \sum_{k=1}^{m} T_k},
+        \label{eq:kendall}
+    \end{equation}
+    gdzie $R_i$ oznacza sumę rang $i$-tego zadania, $\bar{R}$ jej średnią, a~$T_k$ czynnik korekcyjny dla rang wiązanych u~$k$-tego sędziego.
+\end{enumerate}
+
+Uzupełnieniem ewaluacji punktowej jest jakościowa analiza przyczyn niepowodzeń (zadania z~wynikiem poniżej $75\%$) realizowana przez moduł \texttt{FailureTaxonomy} według sześciu formalnych wzorców błędów:
+\begin{enumerate}
+    \item \textbf{Kaskada Halucynacji (\textit{Cascading Hallucination}):} wprowadzenie fałszywej przesłanki przez jednego agenta (np. \texttt{analyst}) i~bezkrytyczne budowanie na niej rozwiązania przez kolejnych uczestników.
+    \item \textbf{Konformizm Grupowy / Uległość (\textit{Groupthink \& Sycophancy}):} akceptacja błędnej propozycji przez \texttt{critic} lub \texttt{devil} mimo obecności subtelnej luki logicznej.
+    \item \textbf{Rozmycie Kontekstu (\textit{Context Dilution}):} utrata pierwotnych ograniczeń zadania w~długiej historii konwersacji (powyżej 10~tur lub $12\,000$~tokenów).
+    \item \textbf{Błąd Wykonania Narzędzia (\textit{Tool Execution Failure}):} nieobsłużony wyjątek lub przekroczenie czasu wykonania skryptu Python, nienaprawione przez \texttt{qa\_engineer}.
+    \item \textbf{Przedwczesna Konwergencja (\textit{Premature Convergence}):} skierowanie wątku do \texttt{secretary} przez Orkiestratora przed pełnym cyklem weryfikacji (np. w~3.~turze).
+    \item \textbf{Przekroczenie Limitu Tur (\textit{No-Consensus Timeout}):} osiągnięcie maksymalnego limitu 15~tur wskutek zapętlenia wymiany uwag (np. między \texttt{coder} a~\texttt{qa\_engineer}).
+\end{enumerate}
+
+\subsection{Formalna definicja miar statystycznych, kosztu i frontu Pareto}
+
+\subsubsection{Rygor statystyczny i miary wielkości efektu}
+
+Dla sparowanego wektora różnic skuteczności $D_i = X_{\mathrm{multi}, i} - X_{\mathrm{solo}, i}$ ($i = 1, \dots, N$) weryfikacja statystyczna przebiega czteroetapowo:
+\begin{enumerate}
+    \item \textbf{Test normalności Shapiro-Wilka} \cite{shapiro1965} ($\alpha = 0{,}05$): odrzucenie normalności ($p < 0{,}05$) formalnie wymusza wnioskowanie nieparametryczne.
+    \item \textbf{Test rang znakowanych Wilcoxona dla prób zależnych} \cite{wilcoxon1945}: weryfikacja hipotezy zerowej $H_0: \mathrm{Med}(X_{\mathrm{multi}} - X_{\mathrm{solo}}) = 0$ na poziomie $\alpha = 0{,}05$ (uzupełniona pomocniczo o~test $t$-Studenta).
+    \item \textbf{Wielkość efektu -- parametryczne $d$ Cohena oraz nieparametryczne $\delta$ Cliffa} \cite{cliff1993}:
+    \begin{equation}
+        d = \frac{\bar{X}_{\mathrm{multi}} - \bar{X}_{\mathrm{solo}}}{s_{\mathrm{diff}}}, \qquad
+        \delta_{\mathrm{Cliff}} = \frac{\#(X_{\mathrm{multi}} > X_{\mathrm{solo}}) - \#(X_{\mathrm{multi}} < X_{\mathrm{solo}})}{N^2},
+        \label{eq:effect_sizes}
+    \end{equation}
+    gdzie $s_{\mathrm{diff}}$ jest odchyleniem standardowym różnic $D_i$. Interpretację $\delta_{\mathrm{Cliff}}$ przyjęto według progów Romano i~in.~\cite{romano2006}: $|\delta| \ge 0{,}33$ oznacza efekt średni, natomiast $|\delta| \ge 0{,}474$ efekt duży.
+    \item \textbf{Nieparametryczny przedział ufności Bootstrap 95\% CI} ($B = 2\,000$ replikacji): wyznaczany metodą percentylową bez założeń rozkładowych dla średniego przyrostu $\Delta = \mu_{\mathrm{multi}} - \mu_{\mathrm{solo}}$ zgodnie z~zaleceniami dla ewaluacji NLP \cite{dror2018}.
+\end{enumerate}
+
+Dynamikę debaty oceniają ponadto wskaźnik samokorekty (\textit{Self-Correction Rate}, SCR), zysk z~debaty między turą~5 a~wynikiem końcowym ($\Delta S_{\mathrm{deb}} = S_{\mathrm{final}} - S_{5}$) oraz wskaźnik wykolejenia (\textit{Derailment Rate}).
+
+\subsubsection{Modelowanie kosztu obliczeniowego i symulacja architektur kaskadowych}
+
+Koszt obliczeniowy każdej architektury $a \in \mathcal{A}$ opisuje wektor zasobowy:
+\begin{equation}
+    \mathbf{c}(a) = \bigl(\bar{C}_{\mathrm{tok}}(a),\; \bar{\tau}(a),\; M_{\mathrm{VRAM}}^{\max}(a),\; \bar{C}_{\mathrm{USD}}(a)\bigr),
+    \label{eq:cost_vector}
+\end{equation}
+obejmujący średnią liczbę tokenów (wejściowych i~wyjściowych), średni czas wykonania $\bar{\tau}(a)$ w~sekundach, szczytową zajętość pamięci karty graficznej (próg wykonalności lokalnej na RTX~5080: $15{,}50\text{~GiB} = 15\,872\text{~MiB}$ przy 0 błędów OOM) oraz koszt ekwiwalentny $\bar{C}_{\mathrm{USD}}(a)$.
+
+W~module \texttt{simulate\_cascade\_routing} przebadano pięć polityk routingu kaskadowego: \textit{100\% Solo ReAct}, \textit{Kaskada Trudnościowa} (\texttt{Hard} $\rightarrow$ Swarm), \textit{Kaskada Adaptacyjna} (\texttt{Medium+Hard} $\rightarrow$ Swarm), \textit{Kaskada Dwustopniowa (Verifier Gate)} oraz \textit{100\% Multi-Agent Swarm}. W~kaskadzie dwustopniowej zapytanie trafia najpierw do szybkiego agenta \textit{Solo ReAct}, a~pełny rój wywoływany jest wyłącznie w~razie niskiej pewności lub negatywnego wyniku bramki weryfikacyjnej -- z~\textbf{pełnym rozliczeniem sumy tokenów i~czasu obu etapów}. Względną oszczędność tokenów i~przyspieszenie definiuje się jako:
+\begin{equation}
+    \eta_{\mathrm{tok}}(a) = \left(1 - \frac{\bar{C}_{\mathrm{tok}}(a)}{\bar{C}_{\mathrm{tok}}(\mathrm{Swarm})}\right) \cdot 100\%, \qquad
+    S_{\mathrm{speedup}}(a) = \frac{\bar{\tau}(\mathrm{Swarm})}{\bar{\tau}(a)}.
+    \label{eq:cascade_metrics}
+\end{equation}
+
+\subsubsection{Sformułowanie problemu optymalizacji wielokryterialnej i wyznaczania frontu Pareto}
+
+Dobór optymalnej architektury stanowi dwukryterialny problem optymalizacji:
+\begin{equation}
+    \max_{a \in \mathcal{A}} \; \bar{S}(a) \qquad \text{oraz} \qquad \min_{a \in \mathcal{A}} \; \bar{C}(a).
+    \label{eq:multiobjective}
+\end{equation}
+Architektura $a_1$ dominuje w~sensie Pareto nad $a_2$ ($a_1 \succ a_2$), gdy nie jest od niej gorsza w~żadnym z~kryteriów i~jest ściśle lepsza w~co najmniej jednym:
+\begin{equation}
+    a_1 \succ a_2 \iff \bigl(\bar{S}(a_1) \ge \bar{S}(a_2) \;\wedge\; \bar{C}(a_1) \le \bar{C}(a_2)\bigr) \;\wedge\; \bigl(\bar{S}(a_1) > \bar{S}(a_2) \;\vee\; \bar{C}(a_1) < \bar{C}(a_2)\bigr).
+    \label{eq:pareto_dominance}
+\end{equation}
+Zbiór rozwiązań niezdominowanych wyznacza front Pareto $\mathcal{P}^* = \{a \in \mathcal{A} \mid \neg \exists\, a' \in \mathcal{A}: a' \succ a\}$, pozwalający jednoznacznie zidentyfikować najbardziej opłacalne konfiguracje w~przestrzeni jakość--koszt.
