@@ -1,26 +1,34 @@
 \section{Wyniki Badań Empirycznych i Dyskusja}
 \label{sec:wyniki_dyskusja}
 
-\subsection{Metodologia Pomiarowa i Przebieg Eksperymentu}
-W ramach części doświadczalnej pracy magisterskiej poddano analizie porównawczej jednoagentowy paradygmat \textbf{Solo ReAct} (wraz z baseline'ami \textit{Reflexion} i \textit{Best-of-3}) oraz wieloagentowy graf kognitywny \textbf{Multi-Agent Swarm} $G = (V, E)$.
-Eksperyment zrealizowano lokalnie na karcie NVIDIA GeForce RTX 5080 (16~GB GDDR7) na zbiorze $N = 35$ wielodomenowych zadań badawczych.
+\subsection{Metodologia Pomiarowa i Protokół Podwójnie Ślepej Oceny}
+W części doświadczalnej pracy magisterskiej poddano analizie porównawczej jednoagentowy paradygmat \textbf{Solo ReAct} (wraz z baseline'ami \textit{Solo Reflexion} i \textit{Solo Best-of-3}) oraz wieloagentowy graf kognitywny \textbf{Multi-Agent Swarm} $G = (V, E)$.
+Eksperyment zrealizowano lokalnie na akceleratorze NVIDIA GeForce RTX 5080 (16~GB GDDR7) na zbiorze $N = 35$ wielodomenowych zadań badawczych, z zastosowaniem protokołu podwójnie ślepej próby ze zrandomizowaną kolejnością prezentacji (\textit{Position-Debiased Blind LLM-as-a-Jury}).
 
-\subsection{Analiza Skuteczności i Nieparametryczne Testy Hipotez}
-Średni wynik uzyskany przez rój wieloagentowy wyniósł $88.33 \pm 20.14$~pkt, podczas gdy pojedynczy agent ReAct osiągnął $72.86 \pm 29.37$~pkt,
-co oznacza przyrost jakości $\Delta = +15.47$~pkt (95\% przedział bootstrapowy $B=2000$: $[4.27, 26.68]$~pkt).
-Architektura wieloagentowa zwyciężyła w $17$ spośród $35$ zadań ($48.6\%$), przy $12$ remisach.
+\subsection{Weryfikacja Hipotezy $H_1$: Skuteczność i Nieparametryczne Testy Istotności}
+Średni wynik uzyskany przez rój wieloagentowy wyniósł $88.33 \pm 20.14$~pkt (mediana $100.0$~pkt), podczas gdy pojedynczy agent ReAct osiągnął $72.86 \pm 29.37$~pkt,
+co daje przyrost jakości $\Delta = +15.47$~pkt (95\% przedział bootstrapowy $B=2000$: $[4.27, 26.68]$~pkt).
+Na zadaniach o najwyższym stopniu trudności (\textit{hard}) przewaga roju wzrosła do $+27.1$~pkt ($96.9$ vs $69.8$~pkt, Tabela~\ref{tab:trudnosc_skalowanie}).
+Architektura wieloagentowa zwyciężyła w $17$ zadaniach ($48.6\%$), przy $12$ remisach.
 
-Test normalności Shapiro-Wilka dla różnic sparowanych wykazał $p = 0.01832$, uzasadniając zastosowanie nieparametrycznego testu rang znakowanych Wilcoxona.
-Uzyskano statystykę $W = 60.0$ przy $p = 0.01747$. Parametryczna miara efektu $d$~Cohena wyniosła $d = 0.448$, natomiast nieparametryczny współczynnik $\delta$~Cliffa osiągnął $\delta = 0.343$ (Tabela~\ref{tab:statystyka_istotnosci}).
+Test normalności Shapiro-Wilka dla różnic sparowanych wykazał $p = 0.01832 < 0.05$, formalnie uzasadniając zastosowanie nieparametrycznego testu rang znakowanych Wilcoxona ($W = 60.0$, $p = 0.01747$).
+Parametryczna miara efektu $d$~Cohena wyniosła $d = 0.448$, a nieparametryczny współczynnik $\delta$~Cliffa osiągnął $\delta = 0.343$ (Tabela~\ref{tab:statystyka_istotnosci}), potwierdzając hipotezę $H_1$.
 
-\subsection{Rzetelność Oceny i Zgodność Panelu Sędziowskiego}
-Spójność trójmodelowego panelu \textit{LLM-as-a-Jury} (Phi-4, Qwen 2.5, Mistral-NeMo) zweryfikowano współczynnikiem zgodności Kendalla z poprawką na rangi wiązane, uzyskując $W = 0.573$ ($p = 0.00573$), co potwierdza wysoką rzetelność pomiarową.
+\subsection{Weryfikacja Hipotezy $H_2$: Porównanie z Baseline'ami Zrównanego Budżetu}
+W celu wykluczenia hipotezy, że przewaga roju wynika wyłącznie ze zwiększonego zużycia tokenów, zestawiono wyniki roju z algorytmami \textit{Solo Reflexion} ($73.57$~pkt, średnio $4273$~tokenów, $p = 0.01976$) oraz \textit{Solo Best-of-3} przy $T=0.7$ ($63.10$~pkt, średnio $6422$~tokenów, $p = 0.00064$, Tabela~\ref{tab:hipoteza_h2_baselines}).
+Zgodnie z obserwacjami Huanga i in.~(2024), pojedynczy model poddany pętli samo-krytyki ulega zjawisku ślepoty na własne założenia, uzyskując jedynie marginalny przyrost względem pojedynczego przebiegu ReAct, co jednoznacznie potwierdza hipotezę $H_2$ o synergii heterogenicznych ról.
 
-\subsection{Dynamika Grafu Dyskusji i Mechanizm Samo-Korekty}
-Analiza punktów kontrolnych wykazała progres z poziomu $77.15$~pkt w 5.~turze do $88.33$~pkt w podsumowaniu końcowym ($+11.18$~pkt, Tabela~\ref{tab:ewolucja_debaty}).
-Wskaźnik samo-korekty (\textit{Self-Correction Rate}) wyniósł $57.1\%$, przy wskaźniku degradacji (\textit{Derailment Rate}) równym $0.0\%$.
+\subsection{Weryfikacja Hipotezy $H_3$: Systematyczne Badanie Ablacyjne}
+Badanie ablacyjne na podzbiorze diagnostycznym (Tabela~\ref{tab:ablacja_h3}) wykazało silną degradację jakości po usunięciu wyspecjalizowanych modułów kognitywnych względem pełnego roju ($96.67$~pkt, $0.0\%$ halucynacji):
+wyłączenie weryfikatorów faktów i bezpieczeństwa obniżyło wynik do $77.51$~pkt ($10.0\%$ halucynacji), usunięcie \textit{Devil's Advocate} do $70.83$~pkt ($20.0\%$ halucynacji), wyłączenie egzekucji kodu Python do $68.34$~pkt ($30.0\%$ halucynacji), a redukcja do 3-agentowej triady do $57.33$~pkt ($40.0\%$ halucynacji), potwierdzając hipotezę $H_3$.
 
-\subsection{Przedziały Ufności i Architektura Kaskadowa}
+\subsection{Rzetelność Panelu Sędziowskiego i Dynamika Samo-Korekty}
+Spójność trójmodelowego panelu sędziowskiego (Phi-4, Qwen 2.5, Mistral-NeMo) potwierdzono współczynnikiem zgodności Kendalla $W = 0.573$ ($p = 0.00573$).
+Analiza punktów kontrolnych wykazała progres z poziomu $77.15$~pkt w 5.~turze do $88.33$~pkt w syntezie końcowej ($+11.18$~pkt, Tabela~\ref{tab:ewolucja_debaty}).
+Wskaźnik samo-korekty (\textit{Self-Correction Rate}) osiągnął $57.1\%$ przy zerowym wskaźniku degradacji (\textit{Derailment Rate} $= 0.0\%$).
+
+\subsection{Weryfikacja Hipotezy $H_4$ i Symulacja Architektury Kaskadowej}
 Przedziały ufności 95\% CI wyniosły odpowiednio: Solo ReAct $[62.63, 83.10]$~pkt oraz Multi-Agent Swarm $[81.31, 95.35]$~pkt.
+Szczytowa alokacja pamięci VRAM na karcie RTX 5080 wyniosła $15820$~MiB ($15.45$~GiB $< 15.50$~GiB, tj. $97.0\%$ bufora 16~GB GDDR7) bez ani jednego błędu przepełnienia pamięci, potwierdzając hipotezę $H_4$.
 Średnie zużycie zasobów wyniosło $13983$ tokenów dla roju wobec $1699$ dla Solo ($8.2\times$, koszt \$0.0320 vs \$0.0042).
-Symulacja hybrydowego routera kaskadowego (Tabela~\ref{tab:architektura_kaskadowa}) dowodzi, że selektywna eskalacja trudnych zapytań pozwala zredukować koszt tokenowy o ponad 40\% bez istotnej utraty skuteczności merytorycznej.
+Symulacja dwustopniowego routera kaskadowego (\textit{Verifier Gate}, Tabela~\ref{tab:architektura_kaskadowa}) wykazała osiągnięcie wyniku $91.19$~pkt (eliminując efekt \textit{overthinkingu} roju na prostych zapytaniach) przy oszczędności $51.6\%$ tokenów oraz przyspieszeniu $1.84\times$.

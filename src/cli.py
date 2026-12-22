@@ -21,6 +21,11 @@ from src.benchmark.experiments_h2_h3 import (
     run_h2_baselines_study,
     run_h3_ablation_study,
     run_full_thesis_suite,
+    aggregate_h2_results,
+    export_h2_latex_and_plot,
+    aggregate_h3_ablation_results,
+    export_h3_latex_and_plot,
+    build_overleaf_zip_file,
 )
 
 app = typer.Typer(
@@ -106,8 +111,16 @@ def report():
     ExcelBenchmarkExporter.export(excel_path, df, stats)
     LatexExporter.export(reports_dir, df, stats)
     ThesisChapterGenerator.generate(reports_dir, df, stats)
+    h2_s = aggregate_h2_results(dry_run=False)
+    if h2_s.get("available"):
+        export_h2_latex_and_plot(h2_s)
+    h3_s = aggregate_h3_ablation_results(dry_run=False)
+    if h3_s.get("available"):
+        export_h3_latex_and_plot(h3_s)
+    zip_path = build_overleaf_zip_file()
     console.print(f"[bold green][OK] Zaktualizowano arkusz Excel:[/bold green] {excel_path}")
     console.print(f"[bold green][OK] Zaktualizowano tabele LaTeX i Rozdział 5 w:[/bold green] {reports_dir}")
+    console.print(f"[bold cyan][OK] Odświeżono paczkę Overleaf ZIP:[/bold cyan] {zip_path}")
 
 
 @app.command()

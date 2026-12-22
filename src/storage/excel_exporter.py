@@ -117,6 +117,18 @@ class ExcelBenchmarkExporter:
             if graph.get("edges"):
                 pd.DataFrame(graph["edges"]).to_excel(writer, sheet_name="Graf_Przejsc_Roju", index=False)
 
+            # 8. H2 Baselines & H3 Ablation Study (if recorded)
+            try:
+                from src.benchmark.experiments_h2_h3 import aggregate_h2_results, aggregate_h3_ablation_results
+                h2_res = aggregate_h2_results(dry_run=False)
+                if h2_res.get("available") and h2_res.get("architectures"):
+                    pd.DataFrame(h2_res["architectures"]).to_excel(writer, sheet_name="Hipoteza_H2_Baselines", index=False)
+                h3_res = aggregate_h3_ablation_results(dry_run=False)
+                if h3_res.get("available") and h3_res.get("variants"):
+                    pd.DataFrame(h3_res["variants"]).to_excel(writer, sheet_name="Hipoteza_H3_Ablacja", index=False)
+            except Exception:
+                pass
+
             wb = writer.book
             header_fill = PatternFill(start_color="1F497D", end_color="1F497D", fill_type="solid")
             header_font = Font(color="FFFFFF", bold=True, name="Segoe UI")
