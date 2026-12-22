@@ -6,7 +6,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="d45e51ed-c987-43ff-8091-aa7fcf8b1ecd" name="Changes" comment="Poprawki">
+    <list default="true" id="d45e51ed-c987-43ff-8091-aa7fcf8b1ecd" name="Changes" comment="Dodanie latecha">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -42,6 +42,65 @@
     &quot;accountId&quot;: &quot;3d1abcec-7406-4981-8006-176386349916&quot;
   }
 }</component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0000000000008569" />
+      <entry key="S5" value="1.0000631241034674" />
+      <entry key="S10" value="1.0378128588462945" />
+      <entry key="S30" value="4.4413552673904135" />
+      <entry key="S60" value="12.04478673497139" />
+      <entry key="M2" value="20.90220568099371" />
+      <entry key="M5" value="29.388667340514083" />
+      <entry key="M10" value="32.96620665586495" />
+      <entry key="M15" value="34.25735148853009" />
+      <entry key="M30" value="35.601224103263135" />
+      <entry key="H1" value="36.293609677026325" />
+      <entry key="H2" value="36.645036498980716" />
+      <entry key="H4" value="36.822073926516815" />
+      <entry key="D1" value="36.970283752003645" />
+      <entry key="W1" value="36.99575330324176" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.6830201283771977" />
+      <entry key="MS500" value="0.9265880618903709" />
+      <entry key="S2" value="0.981118974999174" />
+      <entry key="S5" value="0.9924670720362613" />
+      <entry key="S10" value="1.0337298221912972" />
+      <entry key="S30" value="4.428625606781648" />
+      <entry key="S60" value="12.024964579339082" />
+      <entry key="M2" value="20.88432160837028" />
+      <entry key="M5" value="29.37843711140662" />
+      <entry key="M10" value="32.96044129907811" />
+      <entry key="M15" value="34.25335134079101" />
+      <entry key="M30" value="35.599142512361446" />
+      <entry key="H1" value="36.292547876198974" />
+      <entry key="H2" value="36.64450026709348" />
+      <entry key="H4" value="36.821804467569855" />
+      <entry key="D1" value="36.97023865478513" />
+      <entry key="W1" value="36.99574685618144" />
+    </decayedShown>
+  </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 6
 }</component>
@@ -62,6 +121,7 @@
     &quot;git-widget-placeholder&quot;: &quot;master&quot;,
     &quot;git.auto.fetch.suggestion.counter&quot;: &quot;3&quot;,
     &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/Wikto/PycharmProjects/AgentsBenchmark/latex&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
@@ -71,6 +131,11 @@
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
 }</component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\Wikto\PycharmProjects\AgentsBenchmark\latex" />
+    </key>
+  </component>
   <component name="RunManager">
     <configuration name="main" type="PythonConfigurationType" factoryName="Python" nameIsGenerated="true">
       <module name="MagisterkaFinal" />
@@ -219,7 +284,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797932247362</updated>
     </task>
-    <option name="localTasksCounter" value="14" />
+    <task id="LOCAL-00014" summary="Dodanie latecha">
+      <option name="closed" value="true" />
+      <created>1797936667453</created>
+      <option name="number" value="00014" />
+      <option name="presentableId" value="LOCAL-00014" />
+      <option name="project" value="LOCAL" />
+      <updated>1797936667453</updated>
+    </task>
+    <option name="localTasksCounter" value="15" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -243,6 +316,7 @@
     <MESSAGE value="Poprawki testów" />
     <MESSAGE value="Poprawka" />
     <MESSAGE value="Poprawki" />
-    <option name="LAST_COMMIT_MESSAGE" value="Poprawki" />
+    <MESSAGE value="Dodanie latecha" />
+    <option name="LAST_COMMIT_MESSAGE" value="Dodanie latecha" />
   </component>
 </project>
