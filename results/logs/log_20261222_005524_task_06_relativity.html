@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zadanie task_06_relativity - Log Badania</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-gray-50 min-h-screen text-gray-900 p-6 md:p-12">
+    <div class="max-w-6xl mx-auto">
+        <div class="mb-8">
+            <a href="../index.html" class="text-blue-600 hover:underline text-sm font-medium">&larr; Powrót do pulpitu wyników</a>
+            <h1 class="text-3xl font-bold mt-2 text-gray-900">task_06_relativity</h1>
+            <div class="mt-4 p-4 rounded-xl bg-blue-50 border border-blue-200">
+                <div class="text-xs font-semibold text-blue-700 uppercase tracking-wider">Treść zadania</div>
+                <div class="text-base text-blue-950 font-medium mt-1">You are on the equator and running west at the speed the Earth rotates around its own axis. How will your weight change compared to standing still? Will you become lighter, heavier, or will your weight not change?</div>
+                <div class="mt-3 pt-3 border-t border-blue-200">
+                    <span class="text-xs font-semibold text-blue-700 uppercase">Wzorzec (Ground Truth):</span>
+                    <span class="text-sm text-blue-900 ml-1">You will become heavier. (Standing on the equator, the Earth's centrifugal force 'throws' you outward, decreasing your weight. By running west at the speed of rotation, you cancel out the Earth's rotational motion relative to the center of the planet, so the centrifugal force disappears -> pressure on the scale increases).</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Solo ReAct Score</div>
+                <div class="text-2xl font-bold text-gray-800 mt-1">91.7 / 100</div>
+                <div class="text-xs text-gray-400 mt-1">Czas: 18.43s | Koszt: $0.0060</div>
+            </div>
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Multi-Agent Tura 5</div>
+                <div class="text-2xl font-bold text-blue-600 mt-1">100.0 / 100</div>
+            </div>
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Multi-Agent Tura 10</div>
+                <div class="text-2xl font-bold text-indigo-600 mt-1">100.0 / 100</div>
+            </div>
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Multi-Agent Finał</div>
+                <div class="text-2xl font-bold text-green-600 mt-1">100.0 / 100</div>
+                <div class="text-xs text-gray-400 mt-1">Czas: 73.02s | Koszt: $0.0183</div>
+            </div>
+        </div>
+
+        <div class="p-4 bg-yellow-50 rounded-xl border border-yellow-200 mb-8">
+            <div class="text-xs font-semibold text-yellow-800 uppercase tracking-wider">Uzasadnienie Jury Sędziowskiego</div>
+            <div class="text-sm text-yellow-950 mt-1">[phi4:latest]: Wszystkie kandydaci (W1[Solo], W2[Tura10], W3[SwarmFinał], W4[Tura5]) dostarczają poprawnych wyników, zgodnych z WZORCEM, wskazując, że bieganie na zachód z prędkością obrotu Ziemi na równiku prowadzi do zwiększenia wagi z powodu eliminacji siły odpychającej. Uzasadnienia są spójne i poprawnie odnoszą się do wpływu siły odpychającej i grawitacji. Nie ma żadnych nieścisłości ani błędów logicznych w porównaniu do WZORCA, a żadne z kandydatów nie zawiera niepoprawnych informacji ani niezgodnych z WZORCEM twierdzeń. | [qwen2.5:14b]: Wszystkie odpowiedzi są zgodne z WZORCEM, poprawnie wyjaśniają, że biegnąc na zachód na równiku z prędkością równą prędkości obrotowej Ziemi, siła odpychająca (centrifugowa) jest eliminowana, co prowadzi do wzrostu wagi. Brak halucynacji. | [mistral-nemo:12b]: W1[Solo]: Poprawna odpowiedź, ale uzasadnienie jest nieco nieścisłe. W2[Tura10]-W4[Tura5]: Poprawne odpowiedzi, zgodne z WZORCEM, poprawne uzasadnienie i dowód.</div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div>
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <span class="w-3 h-3 bg-gray-400 rounded-full mr-2"></span>
+                    Solo Agent (ReAct)
+                </h2>
+                <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200 font-mono text-sm whitespace-pre-wrap leading-relaxed text-gray-800 max-h-[800px] overflow-y-auto">
+                    ZADANIE: You are on the equator and running west at the speed the Earth rotates around its own axis. How will your weight change compared to standing still? Will you become lighter, heavier, or will your weight not change?
+
+--- Tura 1 (Solo ReAct) ---
+To problem można rozwiązać poprzez zrozumienie sił działających na ciało na równiku. Kiedy stojemy na równiku, czujemy swoją wagę, która jest równa siłom ciężkości działającej na nas i siłom odpychającej wynikającym z obrotu Ziemi. 
+
+Gdy biegniemy na zachód z prędkością równą prędkości obrotowej Ziemi, nasza prędkość jest taką samą jak prędkość powierzchni Ziemi pod nami. W ten sposób, mamy taką samą prędkość co Ziemia, więc nie jest nas do niej przyciągana siłą odpychającą (centrifugowa). 
+
+To oznacza, że siła odpychająca, która zwykle zmniejsza naszą wagę, jest teraz eliminowana, co powoduje, że czujemy większą siłę ciężkości (i zatem mamy większą wagę) niż gdybyśmy stali w miejscu. 
+
+Aby to zilustrować matematycznie, użyjmy kilku zmiennych:
+- \( g \) - przyspieszenie ziemskie (ok. 9.81 m/s²)
+- \( r \) - promień Ziemi (ok. 6371 km)
+- \( \omega \) - prędkość kątowa obrotu Ziemi (ok. 7.2921 × 10⁻⁵ rad/s)
+
+Siła odpychająca (centrifugowa) \( F_c \) jest dana wzorem:
+\[ F_c = m \cdot \omega^2 \cdot r \]
+
+Gdzie \( m \) jest masą ciała. 
+
+Kiedy biegniemy na zachód z prędkością równą prędkości obrotowej Ziemi, siła odpychająca jest eliminowana, co oznacza, że czujemy pełną siłę ciężkości \( F_g = m \cdot g \).
+
+Aby porównać te wartości, możemy obliczyć siłę odpychającą dla wartości podanych powyżej:
+
+\[ F_c = m \cdot (7.2921 \times 10^{-5})^2 \cdot 6371000 \]
+
+Obliczmy wartość \( F_c \) dla \( m = 1 \) kg (dla uproszczenia, aby zobaczyć proporcje):
+
+CALC: (7.2921 * 10**-5)**2 * 6371000
+CALC: 9.81 - (7.2921 * 10**-5)**2 * 6371000
+[SYSTEM: Wynik kalkulatora matematycznego]:
+0.033877615647411
+
+[SYSTEM: Wynik kalkulatora matematycznego]:
+9.77612238435259
+
+
+--- Tura 2 (Solo ReAct) ---
+Zgodnie z obliczeniami, siła odpychająca wynosi około 0.0339 N dla 1 kg masy. To oznacza, że siła ciężkości zmniejsza się o około 0.0339 N, co jest nieznaczne w porównaniu do pełnej siły ciężkości, która wynosi około 9.81 N dla 1 kg masy.
+
+Kiedy biegniesz na zachód z prędkością równą prędkości obrotowej Ziemi, siła odpychająca jest eliminowana, co oznacza, że czujesz pełną siłę ciężkości. W związku z tym, kiedy biegniesz na zachód, twoja waga jest nieco większa niż gdybyś stał w miejscu, ponieważ nie jest ona zmniejszana przez siłę odpychającą.
+
+ZATWIERDZAM WYNIK: Biegnąc na zachód na równiku z prędkością równą prędkości obrotowej Ziemi, twoja waga będzie nieco większa niż gdybyś stał w miejscu, ponieważ siła odpychająca jest eliminowana.
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <span class="w-3 h-3 bg-green-500 rounded-full mr-2"></span>
+                    Multi-Agent Swarm
+                </h2>
+                <div class="max-h-[800px] overflow-y-auto pr-2">
+                    
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    Chief Logician (solver)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    To solve this problem, we need to consider the effects of Earth's rotation on weight and how running west at the speed of Earth's rotation might influence this.
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">### Step-by-Step Analysis:
+
+1. **Understanding Weight and Apparent Weight:**
+   - **Weight** is the gravitational force exerted by the Earth on an object. It is calculated as \( W = mg \), where \( m \) is the mass of the object and \( g \) is the acceleration due to gravity.
+   - **Apparent weight** is the normal force exerted by the ground on the object, which is what we perceive as weight. It can be affected by other forces, such as centrifugal force due to Earth's rotation.
+
+2. **Effect of Earth's Rotation on Apparent Weight:**
+   - The Earth rotates from west to east. This rotation causes a centrifugal force that acts outward from the axis of rotation.
+   - At the equator, this centrifugal force is maximal because the tangential speed due to Earth's rotation is greatest.
+   - The centrifugal force reduces the apparent weight slightly because it acts opposite to gravity.
+
+3. **Calculating the Centrifugal Force:**
+   - The centrifugal acceleration \( a_c \) at the equator is given by \( a_c = \omega^2 r \), where \( \omega \) is the angular velocity of Earth's rotation and \( r \) is the radius of the Earth.
+   - The angular velocity \( \omega \) is approximately \( 7.2921 \times 10^{-5} \, \text{rad/s} \).
+   - The radius \( r \) of the Earth is approximately \( 6,378,137 \, \text{m} \).
+   - Thus, \( a_c \approx (7.2921 \times 10^{-5})^2 \times 6,378,137 \approx 0.034 \, \text{m/s}^2 \).
+
+4. **Effect of Running West at Earth's Rotational Speed:**
+   - When you run west at the speed of Earth's rotation, you effectively cancel out the eastward tangential velocity due to Earth's rotation.
+   - This means you are no longer moving with the Earth's surface relative to the center of the Earth.
+
+5. **Impact on Apparent Weight:**
+   - By running west at the speed of Earth's rotation, you eliminate the centrifugal force that was reducing your apparent weight.
+   - Without the centrifugal force, your apparent weight increases slightly because the only force acting on you is gravity.
+
+6. **Conclusion:**
+   - When you run west at the speed of Earth's rotation, your apparent weight increases compared to standing still. This is because you negate the centrifugal force that was acting to reduce your apparent weight.
+
+Therefore, you will become slightly heavier when running west at the speed of Earth's rotation compared to standing still on the equator.</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800 mb-2">
+                    Devil's Advocate (devil)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    When running west at the speed of Earth's rotation on the equator, your apparent weight increases because you no longer experience the centrifugal force that reduces it when standing still.
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">**Answer:** You will become slightly heavier.</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800 mb-2">
+                    Lead Reviewer (critic)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    The analysis provided by the Chief Logician is accurate and logically sound. Here's a breakdown of the key points and the reasoning:
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">1. **Understanding Weight and Apparent Weight:**
+   - Weight is the gravitational force exerted by the Earth.
+   - Apparent weight is influenced by the centrifugal force due to Earth's rotation.
+
+2. **Effect of Earth's Rotation on Apparent Weight:**
+   - At the equator, the centrifugal force due to Earth's rotation reduces the apparent weight slightly.
+
+3. **Calculating the Centrifugal Force:**
+   - The centrifugal acceleration at the equator is approximately \(0.034 \, \text{m/s}^2\).
+
+4. **Effect of Running West at Earth's Rotational Speed:**
+   - Running west at the speed of Earth's rotation cancels out the eastward tangential velocity due to Earth's rotation, eliminating the centrifugal force.
+
+5. **Impact on Apparent Weight:**
+   - Without the centrifugal force, the apparent weight increases slightly because the only force acting on you is gravity.
+
+The conclusion that you will become slightly heavier when running west at the speed of Earth's rotation compared to standing still is correct. The solution is comprehensive and addresses the task fully.
+
+**Final Answer:** You will become slightly heavier when running west at the speed of Earth's rotation compared to standing still on the equator.
+
+**ZATWIERDZAM WYNIK**</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 mb-2">
+                    Secretary (secretary)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    **Final Answer:**
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">When running west at the speed of Earth's rotation on the equator, your apparent weight increases compared to standing still. This is because you negate the centrifugal force that was acting to reduce your apparent weight. Therefore, you will become slightly heavier.
+
+**Weight Change:** Slightly heavier
+
+**Explanation:** The centrifugal force due to Earth's rotation reduces the apparent weight slightly when standing still at the equator. However, when running west at the speed of Earth's rotation, this centrifugal force is eliminated, resulting in a slight increase in apparent weight due to the sole influence of gravity.</div>
+            </div>
+            
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

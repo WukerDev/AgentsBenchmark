@@ -45,6 +45,7 @@ from src.benchmark.experiments_h2_h3 import (
     run_h3_ablation_study,
     aggregate_h3_ablation_results,
     export_h3_latex_and_plot,
+    run_full_thesis_suite,
 )
 from src.evaluation.failure_taxonomy import FailureTaxonomy
 
@@ -166,6 +167,14 @@ class StartH3Request(BaseModel):
     dry_run: bool = False
 
 
+class StartFullSuiteRequest(BaseModel):
+    provider: Optional[str] = "ollama"
+    resume: bool = True
+    dry_run: bool = False
+    h2_subset_10: bool = False
+    h3_subset_10: bool = True
+
+
 # ----------------- ENDPOINTS -----------------
 
 @app.get("/api/experiments/h2-h3")
@@ -252,6 +261,27 @@ async def start_h3_experiment(req: StartH3Request):
 
     threading.Thread(target=_run_special_study_thread, args=("H3 Ablacja", _work), daemon=True).start()
     return {"message": "Uruchomiono potok Badania Ablacyjnego Hipotezy H3"}
+
+
+@app.post("/api/experiments/run-all")
+async def start_full_master_suite(req: StartFullSuiteRequest):
+    if benchmark_state.is_running:
+        raise HTTPException(status_code=400, detail="Inny proces badawczy jest już w trakcie wykonywania.")
+
+    def _work(on_ev, should_stop):
+        run_full_thesis_suite(
+            provider=req.provider,
+            resume=req.resume,
+            dry_run=req.dry_run,
+            h2_subset_10=req.h2_subset_10,
+            h3_subset_10=req.h3_subset_10,
+            no_live=True,
+            on_event=on_ev,
+            should_stop=should_stop,
+        )
+
+    threading.Thread(target=_run_special_study_thread, args=("Pełny Pakiet H1-H4", _work), daemon=True).start()
+    return {"message": "Uruchomiono kompletny pakiet magisterski (H1 + H2 + H3 + H4 + Raporty Overleaf)"}
 
 @app.get("/api/ablation/variants")
 async def get_ablation_variants():
@@ -794,11 +824,64 @@ async def run_custom_query(req: CustomQueryRequest):
 
 @app.get("/api/interactive/task/{task_id}")
 async def get_task_history(task_id: str):
+    tasks_file = CONFIG_DIR / "tasks.json"
+    if not tasks_file.exists():
+        tasks_file = BASE_DIR / "tasks.json"
+    with open(tasks_file, "r", encoding="utf-8") as f:
+        tasks = json.load(f)
+    target_task = next((t for t in tasks if t["id"] == task_id), None)
+
     logs_dir = RESULTS_DIR / "logs"
-    # Prefer non-mock logs if multiple logs exist
-    matching_logs = sorted(list(logs_dir.glob(f"*{task_id}*.html")), reverse=True)
-    if not matching_logs:
+    matching_logs = sorted(list(logs_dir.glob(f"*{task_id}*.html")), reverse=True) if logs_dir.exists() else []
+
+    if not target_task and not matching_logs:
         raise HTTPException(status_code=404, detail="Brak zapisanego logu dla tego zadania")
+
+    if not target_task:
+        target_task = {"query": "", "expected_answer": ""}
+
+    chk_path = BASE_DIR / config.system.checkpoint_file
+    chk_rec = None
+    if chk_path.exists():
+        mgr = CheckpointManager(chk_path)
+        chk_rec = mgr.load_completed_tasks().get(task_id)
+
+    if not matching_logs:
+        return {
+            "task_id": task_id,
+            "completed": bool(chk_rec),
+            "query": target_task.get("query", ""),
+            "expected_answer": target_task.get("expected_answer", ""),
+            "category": target_task.get("category", ""),
+            "difficulty": target_task.get("difficulty", ""),
+            "failure_taxonomy": chk_rec.get("failure_taxonomy") if chk_rec else None,
+            "telemetry": None,
+            "solo": {
+                "final_answer": "Zadanie oczekuje na wykonanie. Kliknij „Uruchom Eksperyment” powyżej lub uruchom pełne badanie.",
+                "time": chk_rec.get("solo_time", 0.0) if chk_rec else 0.0,
+                "tokens": chk_rec.get("solo_tokens", 0) if chk_rec else 0,
+                "score": chk_rec.get("score_solo", 0.0) if chk_rec else 0.0,
+                "gt_score": chk_rec.get("gt_solo_score", 0) if chk_rec else 0,
+            },
+            "multi": {
+                "final_answer": "",
+                "time": chk_rec.get("multi_time", 0.0) if chk_rec else 0.0,
+                "tokens": chk_rec.get("multi_tokens", 0) if chk_rec else 0,
+                "score_5": chk_rec.get("score_multi_5", 0.0) if chk_rec else 0.0,
+                "score_10": chk_rec.get("score_multi_10", 0.0) if chk_rec else 0.0,
+                "score_final": chk_rec.get("score_multi_final", 0.0) if chk_rec else 0.0,
+                "gt_score": chk_rec.get("gt_multi_score", 0) if chk_rec else 0,
+                "agent_path": chk_rec.get("agent_path", "") if chk_rec else "",
+                "turns": [],
+            },
+            "jury": {
+                "reasons": chk_rec.get("jury_reason", "Brak zapisanej ewaluacji — zadanie nie zostało jeszcze uruchomione.") if chk_rec else "Brak zapisanej ewaluacji — zadanie nie zostało jeszcze uruchomione.",
+                "std_dev": chk_rec.get("jury_std_dev", 0.0) if chk_rec else 0.0,
+                "individual_scores": chk_rec.get("jury_individual_scores", []) if chk_rec else [],
+                "score_solo": chk_rec.get("score_solo", 0.0) if chk_rec else 0.0,
+                "score_multi_final": chk_rec.get("score_multi_final", 0.0) if chk_rec else 0.0,
+            },
+        }
 
     selected_html = None
     for log_file in matching_logs:
@@ -808,21 +891,6 @@ async def get_task_history(task_id: str):
             break
     if selected_html is None:
         selected_html = matching_logs[0].read_text(encoding="utf-8")
-
-    tasks_file = CONFIG_DIR / "tasks.json"
-    if not tasks_file.exists():
-        tasks_file = BASE_DIR / "tasks.json"
-    with open(tasks_file, "r", encoding="utf-8") as f:
-        tasks = json.load(f)
-    target_task = next((t for t in tasks if t["id"] == task_id), None)
-    if not target_task:
-        target_task = {"query": "", "expected_answer": ""}
-
-    chk_path = BASE_DIR / config.system.checkpoint_file
-    chk_rec = None
-    if chk_path.exists():
-        mgr = CheckpointManager(chk_path)
-        chk_rec = mgr.load_completed_tasks().get(task_id)
 
     pattern = re.compile(
         r'<div class="inline-block px-3 py-1 rounded-full text-xs font-semibold [^"]+">\s*(.*?)\s*</div>\s*<div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">\s*(.*?)\s*</div>',

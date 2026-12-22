@@ -75,8 +75,12 @@ Otwórz w przeglądarce: **`http://127.0.0.1:8000`**
 
 ### 3. Komendy Badawcze CLI
 ```powershell
-# Pełne badanie porównawcze w konsoli Rich Live
-python main.py run
+# ⭐ JEDNA KOMENDA NA CAŁĄ PRACĘ MAGISTERSKĄ (H1 + H2 + H3 + H4 + Raporty + Paczka Overleaf ZIP):
+python main.py run-all --fresh        # czysty start od zera (tworzy automatyczny backup starych wyników)
+python main.py run-all                # bezpieczne wznowienie, jeśli przerwiesz badanie w połowie
+
+# Poszczególne etapy osobno (opcjonalnie):
+python main.py run                    # tylko główne badanie Solo ReAct vs Swarm (35 zadań)
 
 # Badanie z wybranym baseline'em lub wariantem ablacyjnym
 python main.py run --baseline reflexion --ablation no_devil

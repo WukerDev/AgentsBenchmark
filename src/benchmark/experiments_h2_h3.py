@@ -8,9 +8,15 @@ AiAgents Benchmark - Dedicated Pipelines & Aggregators for Master's Hypotheses H
 """
 from __future__ import annotations
 import json
+import shutil
+import subprocess
+import sys
 import time
+import zipfile
+from datetime import datetime
 from pathlib import Path
 from typing import Dict, Any, List, Optional, Callable
+import httpx
 import numpy as np
 import pandas as pd
 from scipy import stats
@@ -23,6 +29,7 @@ from src.agents.baselines import SoloReflexionRunner, SoloBestOfNRunner
 from src.benchmark.ablation import ABLATION_VARIANTS, create_ablation_runner
 from src.evaluation.jury import LLMJury
 from src.evaluation.ground_truth import GroundTruthVerifier
+from src.hardware.telemetry import prevent_system_sleep
 from src.storage.checkpoint import CheckpointManager
 
 # Stratified 10-task diagnostic subset spanning all cognitive domains & traps
@@ -80,10 +87,13 @@ def run_h2_baselines_study(
     else:
         selected_ids = list(tasks_map.keys())
 
-    chk_mgr = CheckpointManager(get_h2_checkpoint_path(dry_run=dry_run))
-    completed = chk_mgr.load_completed_tasks() if resume else {}
-    if not resume and not dry_run:
+    h2_chk_path = get_h2_checkpoint_path(dry_run=dry_run)
+    chk_mgr = CheckpointManager(h2_chk_path)
+    if not resume and not dry_run and h2_chk_path.exists():
+        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+        shutil.copy2(h2_chk_path, h2_chk_path.parent / f"{h2_chk_path.stem}_backup_{ts}.jsonl")
         chk_mgr.clear()
+    completed = chk_mgr.load_completed_tasks() if resume else {}
 
     reflexion_runner = SoloReflexionRunner(provider=prov)
     best_of_n_runner = SoloBestOfNRunner(provider=prov, n_samples=3)
@@ -369,7 +379,12 @@ def run_h3_ablation_study(
     for v_key in target_variants:
         if v_key not in ABLATION_VARIANTS:
             continue
-        chk_mgr = CheckpointManager(get_ablation_checkpoint_path(v_key, dry_run=dry_run))
+        chk_path = get_ablation_checkpoint_path(v_key, dry_run=dry_run)
+        chk_mgr = CheckpointManager(chk_path)
+        if not resume and not dry_run and v_key != "full_swarm" and chk_path.exists():
+            ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+            shutil.copy2(chk_path, chk_path.parent / f"{chk_path.stem}_backup_{ts}.jsonl")
+            chk_mgr.clear()
         completed = chk_mgr.load_completed_tasks() if resume else {}
         swarm_runner = create_ablation_runner(v_key, provider=prov)
 
@@ -572,3 +587,220 @@ def export_h3_latex_and_plot(summary: Dict[str, Any]):
     plt.tight_layout()
     fig.savefig(figures_dir / "hipoteza_h3_ablacja.png", dpi=300)
     plt.close(fig)
+
+
+# ==============================================================================
+# MASTER PIPELINE: ONE-COMMAND FULL THESIS SUITE (H1 + H2 + H3 + H4 + OVERLEAF)
+# ==============================================================================
+
+def ensure_ollama_ready(provider: str, dry_run: bool = False) -> bool:
+    """
+    Verifies local Ollama availability before launching a multi-hour run.
+    If Ollama is offline, attempts to auto-launch `ollama serve` in the background
+    and waits up to 12 seconds for readiness.
+    """
+    if dry_run or provider != "ollama":
+        return True
+
+    ollama_base = config.providers.ollama.base_url.replace("/v1", "")
+    tags_url = f"{ollama_base}/api/tags"
+
+    try:
+        r = httpx.get(tags_url, timeout=2.5)
+        if r.status_code == 200:
+            return True
+    except Exception:
+        pass
+
+    # Attempt automatic background startup of `ollama serve`
+    try:
+        popen_kwargs: Dict[str, Any] = {
+            "stdout": subprocess.DEVNULL,
+            "stderr": subprocess.DEVNULL,
+        }
+        if sys.platform.startswith("win"):
+            popen_kwargs["creationflags"] = (
+                getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
+                | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
+            )
+        else:
+            popen_kwargs["start_new_session"] = True
+
+        subprocess.Popen(["ollama", "serve"], **popen_kwargs)
+        for _ in range(12):
+            time.sleep(1.0)
+            try:
+                r = httpx.get(tags_url, timeout=2.0)
+                if r.status_code == 200:
+                    return True
+            except Exception:
+                continue
+    except Exception:
+        pass
+
+    raise RuntimeError(
+        "Lokalny serwer Ollama jest wyłączony (http://localhost:11434) i nie udało się uruchomić go automatycznie. "
+        "Włącz aplikację Ollama (lub wpisz 'ollama serve') i ponów komendę."
+    )
+
+
+def build_overleaf_zip_file(zip_path: Optional[Path] = None) -> Path:
+    """
+    Bundles all generated LaTeX tables, Chapter 5 (.tex & .md), 300 DPI figures,
+    and methodology documentation into a ready-to-upload Overleaf ZIP archive.
+    """
+    target = zip_path or (RESULTS_DIR / "paczka_overleaf_praca_magisterska.zip")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    reports_dir = RESULTS_DIR / "reports"
+    figures_dir = RESULTS_DIR / "figures"
+    doc_path = BASE_DIR / "docs" / "METODOLOGIA_BADANIA_MAGISTERSKIEGO.md"
+
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as zf:
+        if reports_dir.exists():
+            for f_item in sorted(reports_dir.glob("*.*")):
+                zf.write(f_item, arcname=f"reports/{f_item.name}")
+        if figures_dir.exists():
+            for fig_item in sorted(figures_dir.glob("*.png")):
+                zf.write(fig_item, arcname=f"figures/{fig_item.name}")
+        if doc_path.exists():
+            zf.write(doc_path, arcname="docs/METODOLOGIA_BADANIA_MAGISTERSKIEGO.md")
+    return target
+
+
+def run_full_thesis_suite(
+    provider: Optional[str] = None,
+    task_ids: Optional[List[str]] = None,
+    resume: bool = True,
+    dry_run: bool = False,
+    h2_subset_10: bool = False,
+    h3_subset_10: bool = True,
+    no_live: bool = False,
+    on_event: Optional[Callable[[str, Dict[str, Any]], None]] = None,
+    should_stop: Optional[Callable[[], bool]] = None,
+) -> Dict[str, Any]:
+    """
+    Executes the complete Master's Thesis research suite end-to-end:
+    Stage 1/4: H1 & H4 Main Benchmark (Solo ReAct vs Multi-Agent Swarm)
+    Stage 2/4: H2 Compute-Parity Baselines (Solo Reflexion & Solo Best-of-3)
+    Stage 3/4: H3 Cognitive Role Ablation Study (4 ablated swarm topologies)
+    Stage 4/4: Final Excel, LaTeX tables, Chapter 5, 300 DPI plots & Overleaf ZIP
+    """
+    prov = provider or config.system.default_provider
+    started_at = time.time()
+    ensure_ollama_ready(prov, dry_run=dry_run)
+    with prevent_system_sleep():
+        return _execute_full_thesis_stages(
+            prov=prov,
+            started_at=started_at,
+            task_ids=task_ids,
+            resume=resume,
+            dry_run=dry_run,
+            h2_subset_10=h2_subset_10,
+            h3_subset_10=h3_subset_10,
+            no_live=no_live,
+            on_event=on_event,
+            should_stop=should_stop,
+        )
+
+
+def _execute_full_thesis_stages(
+    prov: str,
+    started_at: float,
+    task_ids: Optional[List[str]],
+    resume: bool,
+    dry_run: bool,
+    h2_subset_10: bool,
+    h3_subset_10: bool,
+    no_live: bool,
+    on_event: Optional[Callable[[str, Dict[str, Any]], None]],
+    should_stop: Optional[Callable[[], bool]],
+) -> Dict[str, Any]:
+    from src.runner import BenchmarkRunner
+    from src.evaluation.statistics import compute_benchmark_statistics
+    from src.storage.excel_exporter import ExcelBenchmarkExporter
+    from src.storage.latex_exporter import LatexExporter
+    from src.storage.thesis_chapter_generator import ThesisChapterGenerator
+    from src.visualization.plots import BenchmarkVisualizer
+
+    def _emit(ev_type: str, data: Dict[str, Any]):
+        if on_event:
+            on_event(ev_type, data)
+
+    def _stopped() -> bool:
+        return bool(should_stop and should_stop())
+
+    # STAGE 1: Main Corpus (H1 + H4)
+    _emit("step", {"step": "Etap 1/4: Badanie główne H1+H4 (Solo ReAct vs Multi-Agent Swarm)...", "percent": 2.0})
+    main_runner = BenchmarkRunner(
+        provider=prov,
+        task_filter=task_ids,
+        resume=resume,
+        dry_run=dry_run,
+        no_live=no_live,
+        on_event=on_event,
+        should_stop=should_stop,
+    )
+    main_runner.run()
+
+    if _stopped():
+        return {"status": "stopped", "stage": "H1_main"}
+
+    # STAGE 2: H2 Baselines (Reflexion + Best-of-3)
+    _emit("step", {"step": "Etap 2/4: Potok Hipotezy H2 (Solo Reflexion + Solo Best-of-3)...", "percent": 45.0})
+    h2_summary = run_h2_baselines_study(
+        provider=prov,
+        task_ids=task_ids,
+        use_subset_10=h2_subset_10,
+        resume=resume,
+        dry_run=dry_run,
+        on_event=on_event,
+        should_stop=should_stop,
+    )
+
+    if _stopped():
+        return {"status": "stopped", "stage": "H2_baselines"}
+
+    # STAGE 3: H3 Ablation Study
+    _emit("step", {"step": "Etap 3/4: Badanie Ablacyjne Hipotezy H3 (4 warianty ról)...", "percent": 70.0})
+    h3_summary = run_h3_ablation_study(
+        provider=prov,
+        task_ids=task_ids,
+        use_subset_10=h3_subset_10,
+        resume=resume,
+        dry_run=dry_run,
+        on_event=on_event,
+        should_stop=should_stop,
+    )
+
+    if _stopped():
+        return {"status": "stopped", "stage": "H3_ablation"}
+
+    # STAGE 4: Complete Academic Compilation & Overleaf Bundle
+    _emit("step", {"step": "Etap 4/4: Generowanie tabel LaTeX, wykresów 300 DPI, Rozdziału 5 i paczki Overleaf ZIP...", "percent": 95.0})
+    overleaf_zip_path: Optional[Path] = None
+    if not dry_run:
+        chk_path = BASE_DIR / config.system.checkpoint_file
+        records = list(CheckpointManager(chk_path).load_completed_tasks().values()) if chk_path.exists() else []
+        if records:
+            df = pd.DataFrame(records)
+            stats_dict = compute_benchmark_statistics(df)
+            reports_dir = RESULTS_DIR / "reports"
+            figures_dir = RESULTS_DIR / "figures"
+            ExcelBenchmarkExporter.export(BASE_DIR / config.system.excel_output, df, stats_dict)
+            LatexExporter.export(reports_dir, df, stats_dict)
+            BenchmarkVisualizer.generate_all_plots(df, figures_dir, show=False)
+            ThesisChapterGenerator.generate(reports_dir, df, stats_dict)
+        if h2_summary.get("available"):
+            export_h2_latex_and_plot(h2_summary)
+        if h3_summary.get("available"):
+            export_h3_latex_and_plot(h3_summary)
+        overleaf_zip_path = build_overleaf_zip_file()
+
+    elapsed_sec = round(time.time() - started_at, 1)
+    return {
+        "status": "completed",
+        "elapsed_seconds": elapsed_sec,
+        "h2_paired_tasks": h2_summary.get("n_paired_tasks", 0),
+        "h3_variants_count": len(h3_summary.get("variants", [])),
+        "overleaf_zip": str(overleaf_zip_path) if overleaf_zip_path else None,
+    }

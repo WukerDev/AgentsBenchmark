@@ -19,7 +19,7 @@ from src.storage.excel_exporter import ExcelBenchmarkExporter
 from src.storage.latex_exporter import LatexExporter
 from src.storage.thesis_chapter_generator import ThesisChapterGenerator
 from src.evaluation.failure_taxonomy import FailureTaxonomy
-from src.hardware.telemetry import HardwareProfiler
+from src.hardware.telemetry import HardwareProfiler, prevent_system_sleep
 from src.storage.html_reporter import HTMLReporter
 from src.visualization.plots import BenchmarkVisualizer
 from src.ui.console import BenchmarkLiveConsole, console
@@ -422,11 +422,12 @@ class BenchmarkRunner:
                     if live_ctx:
                         live_ctx.update(live_ui.get_renderable())
 
-        if self.no_live:
-            execute_loop(None)
-        else:
-            with Live(live_ui.get_renderable(), refresh_per_second=4, console=console) as live:
-                execute_loop(live)
+        with prevent_system_sleep():
+            if self.no_live:
+                execute_loop(None)
+            else:
+                with Live(live_ui.get_renderable(), refresh_per_second=4, console=console) as live:
+                    execute_loop(live)
 
         console.print(live_ui.results_table)
 

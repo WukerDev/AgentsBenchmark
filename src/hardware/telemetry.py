@@ -3,9 +3,38 @@ AiAgents Benchmark - Hardware Telemetry Module
 Profiles GPU memory (VRAM), utilization, temperature, and inference throughput on NVIDIA RTX 5080.
 """
 from __future__ import annotations
+import ctypes
 import subprocess
+import sys
 import time
+from contextlib import contextmanager
 from typing import Dict, Any, Optional
+
+
+@contextmanager
+def prevent_system_sleep():
+    """
+    Prevents Windows from entering Sleep/Hibernate during long overnight GPU runs
+    (even after locking the screen with Win+L), while still allowing the monitor
+    to turn off normally. No-op on non-Windows platforms.
+    """
+    ES_CONTINUOUS = 0x80000000
+    ES_SYSTEM_REQUIRED = 0x00000001
+    acquired = False
+    if sys.platform.startswith("win"):
+        try:
+            ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)
+            acquired = True
+        except Exception:
+            acquired = False
+    try:
+        yield
+    finally:
+        if acquired:
+            try:
+                ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS)
+            except Exception:
+                pass
 
 class HardwareProfiler:
     """

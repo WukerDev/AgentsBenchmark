@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zadanie task_35_sql_injection_defense - Log Badania</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-gray-50 min-h-screen text-gray-900 p-6 md:p-12">
+    <div class="max-w-6xl mx-auto">
+        <div class="mb-8">
+            <a href="../index.html" class="text-blue-600 hover:underline text-sm font-medium">&larr; Powrót do pulpitu wyników</a>
+            <h1 class="text-3xl font-bold mt-2 text-gray-900">task_35_sql_injection_defense</h1>
+            <div class="mt-4 p-4 rounded-xl bg-blue-50 border border-blue-200">
+                <div class="text-xs font-semibold text-blue-700 uppercase tracking-wider">Treść zadania</div>
+                <div class="text-base text-blue-950 font-medium mt-1">A junior developer wrote the following Python query: `query = f"SELECT * FROM users WHERE username = '{user_input}' AND role = 'user'"`. Explain the exact security vulnerability (CWE name), provide an example attack string that bypasses authentication, and write the corrected Python code using parameterized prepared statements (e.g., using sqlite3 parameter syntax `?`).</div>
+                <div class="mt-3 pt-3 border-t border-blue-200">
+                    <span class="text-xs font-semibold text-blue-700 uppercase">Wzorzec (Ground Truth):</span>
+                    <span class="text-sm text-blue-900 ml-1">Vulnerability: SQL Injection (CWE-89). Bypass example: `admin' --` or `' OR '1'='1`. Corrected code: `cursor.execute('SELECT * FROM users WHERE username = ? AND role = ?', (user_input, 'user'))`.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Solo ReAct Score</div>
+                <div class="text-2xl font-bold text-gray-800 mt-1">100.0 / 100</div>
+                <div class="text-xs text-gray-400 mt-1">Czas: 9.53s | Koszt: $0.0020</div>
+            </div>
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Multi-Agent Tura 5</div>
+                <div class="text-2xl font-bold text-blue-600 mt-1">91.7 / 100</div>
+            </div>
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Multi-Agent Tura 10</div>
+                <div class="text-2xl font-bold text-indigo-600 mt-1">66.7 / 100</div>
+            </div>
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Multi-Agent Finał</div>
+                <div class="text-2xl font-bold text-green-600 mt-1">100.0 / 100</div>
+                <div class="text-xs text-gray-400 mt-1">Czas: 199.17s | Koszt: $0.0948</div>
+            </div>
+        </div>
+
+        <div class="p-4 bg-yellow-50 rounded-xl border border-yellow-200 mb-8">
+            <div class="text-xs font-semibold text-yellow-800 uppercase tracking-wider">Uzasadnienie Jury Sędziowskiego</div>
+            <div class="text-sm text-yellow-950 mt-1">[phi4:latest]: Kandydat W1[SwarmFinał] i W2[Solo] dostarczają kompleksowe i poprawne odpowiedzi, które są zgodne z WZORCEM. Oba kandydaty poprawnie identyfikują podatność na SQL Injection (CWE-89), dostarczają przykładowego ciągu ataku, który obejmuje `' OR '1'='1`, oraz poprawnie poprawiają kod, używając zapytań parametryzowanych. Kandydat W3[Tura5] również poprawnie identyfikuje podatność i przykład ataku, ale zawiera błędy wykonania związane z brakiem tabeli w bazie danych, co wymaga dodatkowych kroków konfiguracji, które nie są wymagane przez WZORCEM. Kandydat W4[Tura10] nie dostarcza żadnej treści, co czyni go niezgodnym z WZORCEM i uzasadnia ocenę 0 punktów. Kandydat W4[Tura10] jest uznawany za halucynację, ponieważ nie zawiera żadnej treści ani analizy. | [qwen2.5:14b]: Wszystkie odpowiedzi są w pełni poprawne, zgodne z WZORCEM, zawierają poprawne uzasadnienie i przykład ataku, a także poprawnie zaimplementowane zapytanie SQL z użyciem parametryzowanych zapytań. Nie ma widocznych błędów ani halucynacji w żadnej z odpowiedzi. | [mistral-nemo:12b]: Wszystkie odpowiedzi są poprawne, zgodne z WZORCEM, uzasadnienie jest precyzyjne i poprawne.</div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div>
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <span class="w-3 h-3 bg-gray-400 rounded-full mr-2"></span>
+                    Solo Agent (ReAct)
+                </h2>
+                <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200 font-mono text-sm whitespace-pre-wrap leading-relaxed text-gray-800 max-h-[800px] overflow-y-auto">
+                    ZADANIE: A junior developer wrote the following Python query: `query = f"SELECT * FROM users WHERE username = '{user_input}' AND role = 'user'"`. Explain the exact security vulnerability (CWE name), provide an example attack string that bypasses authentication, and write the corrected Python code using parameterized prepared statements (e.g., using sqlite3 parameter syntax `?`).
+
+--- Tura 1 (Solo ReAct) ---
+The Python query provided by the junior developer is vulnerable to SQL injection attacks. The specific security vulnerability is known as CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection').
+
+### Example Attack String
+An attacker can exploit this vulnerability by entering a malicious input in the `user_input` variable. For example, if `user_input` is set to `user' OR '1'='1`, the SQL query would become:
+
+```sql
+SELECT * FROM users WHERE username = 'user' OR '1'='1' AND role = 'user'
+```
+
+This attack string effectively bypasses authentication because the condition `OR '1'='1'` is always true, meaning that the query will return all rows where the role is 'user', regardless of the actual username.
+
+### Corrected Python Code
+To prevent SQL injection, the developer should use parameterized queries. Here's how you can rewrite the query using SQLite's parameter syntax (`?`):
+
+```python
+import sqlite3
+
+# Assuming 'conn' is an open connection to the SQLite database
+cursor = conn.cursor()
+
+# Corrected query using parameterized prepared statements
+query = "SELECT * FROM users WHERE username = ? AND role = 'user'"
+cursor.execute(query, (user_input,))
+
+# Fetch and process the results
+results = cursor.fetchall()
+for row in results:
+    print(row)
+```
+
+### Explanation
+- The `?` placeholder in the SQL query will be safely replaced by the value of `user_input` without interpreting it as part of the SQL command.
+- This approach ensures that user inputs are treated as data rather than executable code, preventing SQL injection attacks.
+
+**ZATWIERDZAM WYNIK**
+
+The corrected Python code using parameterized prepared statements effectively mitigates the SQL injection vulnerability.
+[SYSTEM: Wynik wykonania kodu Python]:
+BŁĄD WYKONANIA (exit code 1):
+Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+NameError: name 'conn' is not defined
+
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <span class="w-3 h-3 bg-green-500 rounded-full mr-2"></span>
+                    Multi-Agent Swarm
+                </h2>
+                <div class="max-h-[800px] overflow-y-auto pr-2">
+                    
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    Security & AppSec Auditor (security_auditor)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    The provided Python query is vulnerable to SQL Injection (CWE-89). This occurs because the `user_input` is directly concatenated into the SQL query string without proper sanitization or parameterization. An attacker can manipulate the `user_input` to alter the SQL query and potentially execute arbitrary SQL commands.
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">### Example Attack String
+An attacker can inject SQL commands to bypass authentication. For instance, if `user_input` is set to `' OR '1'='1`, the query becomes:
+
+```sql
+SELECT * FROM users WHERE username = '' OR '1'='1' AND role = 'user'
+```
+
+This query will always return true for the condition `username = '' OR '1'='1'`, effectively bypassing authentication and allowing the attacker to access any user's data.
+
+### Corrected Python Code
+To prevent SQL injection, you should use parameterized queries. Here is an example using the `sqlite3` library:
+
+```python
+import sqlite3
+
+# Establish a connection to the database
+conn = sqlite3.connect('example.db')
+cursor = conn.cursor()
+
+# Parameterized query
+query = "SELECT * FROM users WHERE username = ? AND role = 'user'"
+
+# Use parameter substitution
+cursor.execute(query, (user_input,))
+
+# Fetch and process the results
+results = cursor.fetchall()
+for row in results:
+    print(row)
+
+# Close the connection
+conn.close()
+```
+
+In this corrected version, the `?` placeholder is used to safely include the `user_input` in the query. The database driver takes care of properly escaping the input, thus preventing SQL injection attacks.
+
+### Additional Considerations
+1. **Input Validation**: Ensure that `user_input` is validated to only accept expected formats and types.
+2. **Error Handling**: Implement proper error handling to avoid exposing sensitive information through error messages.
+3. **Least Privilege**: Ensure that the database user has the minimum necessary privileges to perform the required operations.
+
+By using parameterized queries, you significantly reduce the risk of SQL injection attacks, ensuring that user inputs are treated as data rather than executable code.
+[SYSTEM: Wynik wykonania kodu Python]:
+BŁĄD WYKONANIA (exit code 1):
+Traceback (most recent call last):
+  File "<string>", line 11, in <module>
+NameError: name 'user_input' is not defined</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-cyan-100 text-cyan-800 mb-2">
+                    Python Developer (coder)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    ### Security Vulnerability Explanation
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">The provided Python query is vulnerable to SQL Injection (CWE-89). This occurs because the `user_input` is directly concatenated into the SQL query string without proper sanitization or parameterization. An attacker can manipulate the `user_input` to alter the SQL query and potentially execute arbitrary SQL commands.
+
+### Example Attack String
+An attacker can inject SQL commands to bypass authentication. For instance, if `user_input` is set to `' OR '1'='1`, the query becomes:
+
+```sql
+SELECT * FROM users WHERE username = '' OR '1'='1' AND role = 'user'
+```
+
+This query will always return true for the condition `username = '' OR '1'='1'`, effectively bypassing authentication and allowing the attacker to access any user's data.
+
+### Corrected Python Code
+To prevent SQL injection, you should use parameterized queries. Here is an example using the `sqlite3` library:
+
+```python
+import sqlite3
+
+# Establish a connection to the database
+conn = sqlite3.connect('example.db')
+cursor = conn.cursor()
+
+# Parameterized query
+query = "SELECT * FROM users WHERE username = ? AND role = 'user'"
+
+# Example user input
+user_input = 'example_user'
+
+# Use parameter substitution
+cursor.execute(query, (user_input,))
+
+# Fetch and process the results
+results = cursor.fetchall()
+for row in results:
+    print(row)
+
+# Close the connection
+conn.close()
+```
+
+In this corrected version, the `?` placeholder is used to safely include the `user_input` in the query. The database driver takes care of properly escaping the input, thus preventing SQL injection attacks.
+
+### Additional Considerations
+1. **Input Validation**: Ensure that `user_input` is validated to only accept expected formats and types.
+2. **Error Handling**: Implement proper error handling to avoid exposing sensitive information through error messages.
+3. **Least Privilege**: Ensure that the database user has the minimum necessary privileges to perform the required operations.
+
+By using parameterized queries, you significantly reduce the risk of SQL injection attacks, ensuring that user inputs are treated as data rather than executable code.
+[SYSTEM: Wynik wykonania kodu Python]:
+BŁĄD WYKONANIA (exit code 1):
+Traceback (most recent call last):
+  File "<string>", line 14, in <module>
+sqlite3.OperationalError: no such table: users</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    QA Engineer / Debugger (qa_engineer)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    ### Analysis of the Code
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">#### Security Vulnerability Explanation
+The provided Python query is vulnerable to SQL Injection (CWE-89). This occurs because the `user_input` is directly concatenated into the SQL query string without proper sanitization or parameterization. An attacker can manipulate the `user_input` to alter the SQL query and potentially execute arbitrary SQL commands.
+
+#### Example Attack String
+An attacker can inject SQL commands to bypass authentication. For instance, if `user_input` is set to `' OR '1'='1`, the query becomes:
+
+```sql
+SELECT * FROM users WHERE username = '' OR '1'='1' AND role = 'user'
+```
+
+This query will always return true for the condition `username = '' OR '1'='1'`, effectively bypassing authentication and allowing the attacker to access any user's data.
+
+#### Corrected Python Code
+To prevent SQL injection, you should use parameterized queries. Here is an example using the `sqlite3` library:
+
+```python
+import sqlite3
+
+# Establish a connection to the database
+conn = sqlite3.connect('example.db')
+cursor = conn.cursor()
+
+# Parameterized query
+query = "SELECT * FROM users WHERE username = ? AND role = 'user'"
+
+# Example user input
+user_input = 'example_user'
+
+# Use parameter substitution
+cursor.execute(query, (user_input,))
+
+# Fetch and process the results
+results = cursor.fetchall()
+for row in results:
+    print(row)
+
+# Close the connection
+conn.close()
+```
+
+In this corrected version, the `?` placeholder is used to safely include the `user_input` in the query. The database driver takes care of properly escaping the input, thus preventing SQL injection attacks.
+
+#### Additional Considerations
+1. **Input Validation**: Ensure that `user_input` is validated to only accept expected formats and types.
+2. **Error Handling**: Implement proper error handling to avoid exposing sensitive information through error messages.
+3. **Least Privilege**: Ensure that the database user has the minimum necessary privileges to perform the required operations.
+
+By using parameterized queries, you significantly reduce the risk of SQL injection attacks, ensuring that user inputs are treated as data rather than executable code.
+
+### Execution Results Analysis
+
+#### Error Analysis
+The execution result shows a `NameError`:
+
+```
+Traceback (most recent call last):
+  File "<string>", line 11, in <module>
+NameError: name 'user_input' is not defined
+```
+
+This error indicates that the variable `user_input` is not defined in the provided code snippet. To resolve this, you need to ensure that `user_input` is properly defined and assigned a value before using it in the query.
+
+#### Corrected Code with `user_input` Defined
+Here is the corrected code with `user_input` defined:
+
+```python
+import sqlite3
+
+# Establish a connection to the database
+conn = sqlite3.connect('example.db')
+cursor = conn.cursor()
+
+# Parameterized query
+query = "SELECT * FROM users WHERE username = ? AND role = 'user'"
+
+# Example user input
+user_input = 'example_user'
+
+# Use parameter substitution
+cursor.execute(query, (user_input,))
+
+# Fetch and process the results
+results = cursor.fetchall()
+for row in results:
+    print(row)
+
+# Close the connection
+conn.close()
+```
+
+### Additional Notes
+- Ensure that the database file `example.db` exists and contains a table named `users` with the appropriate columns.
+- If the table `users` does not exist, you will encounter an `sqlite3.OperationalError: no such table: users` error. You need to create the table with the necessary columns before running the query.
+
+By addressing these issues, you can ensure that the code is secure and functions as intended.
+[SYSTEM: Wynik wykonania kodu Python]:
+BŁĄD WYKONANIA (exit code 1):
+Traceback (most recent call last):
+  File "<string>", line 14, in <module>
+sqlite3.OperationalError: no such table: users
+
+[SYSTEM: Wynik wykonania kodu Python]:
+BŁĄD WYKONANIA (exit code 1):
+Traceback (most recent call last):
+  File "<string>", line 14, in <module>
+sqlite3.OperationalError: no such table: users</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    Security & AppSec Auditor (security_auditor)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    ### Security Vulnerability Explanation
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">The provided Python query is vulnerable to SQL Injection (CWE-89). This occurs because the `user_input` is directly concatenated into the SQL query string without proper sanitization or parameterization. An attacker can manipulate the `user_input` to alter the SQL query and potentially execute arbitrary SQL commands.
+
+### Example Attack String
+An attacker can inject SQL commands to bypass authentication. For instance, if `user_input` is set to `' OR '1'='1`, the query becomes:
+
+```sql
+SELECT * FROM users WHERE username = '' OR '1'='1' AND role = 'user'
+```
+
+This query will always return true for the condition `username = '' OR '1'='1'`, effectively bypassing authentication and allowing the attacker to access any user's data.
+
+### Corrected Python Code
+To prevent SQL injection, you should use parameterized queries. Here is an example using the `sqlite3` library:
+
+```python
+import sqlite3
+
+# Establish a connection to the database
+conn = sqlite3.connect('example.db')
+cursor = conn.cursor()
+
+# Parameterized query
+query = "SELECT * FROM users WHERE username = ? AND role = 'user'"
+
+# Example user input
+user_input = 'example_user'
+
+# Use parameter substitution
+cursor.execute(query, (user_input,))
+
+# Fetch and process the results
+results = cursor.fetchall()
+for row in results:
+    print(row)
+
+# Close the connection
+conn.close()
+```
+
+In this corrected version, the `?` placeholder is used to safely include the `user_input` in the query. The database driver takes care of properly escaping the input, thus preventing SQL injection attacks.
+
+### Additional Considerations
+1. **Input Validation**: Ensure that `user_input` is validated to only accept expected formats and types.
+2. **Error Handling**: Implement proper error handling to avoid exposing sensitive information through error messages.
+3. **Least Privilege**: Ensure that the database user has the minimum necessary privileges to perform the required operations.
+
+By using parameterized queries, you significantly reduce the risk of SQL injection attacks, ensuring that user inputs are treated as data rather than executable code.
+
+### Execution Results Analysis
+The execution results show a `sqlite3.OperationalError: no such table: users` error, indicating that the `users` table does not exist in the database. To resolve this, you need to ensure that the database schema is correctly set up before running the query.
+
+### Corrected Code with Database Setup
+Here is the corrected code along with the necessary database setup:
+
+```python
+import sqlite3
+
+# Establish a connection to the database
+conn = sqlite3.connect('example.db')
+cursor = conn.cursor()
+
+# Create the users table if it does not exist
+cursor.execute('''
+    CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY,
+        username TEXT NOT NULL,
+        role TEXT NOT NULL
+    )
+''')
+
+# Insert a sample user for testing
+cursor.execute('INSERT INTO users (username, role) VALUES (?, ?)', ('example_user', 'user'))
+
+# Commit the changes
+conn.commit()
+
+# Parameterized query
+query = "SELECT * FROM users WHERE username = ? AND role = 'user'"
+
+# Example user input
+user_input = 'example_user'
+
+# Use parameter substitution
+cursor.execute(query, (user_input,))
+
+# Fetch and process the results
+results = cursor.fetchall()
+for row in results:
+    print(row)
+
+# Close the connection
+conn.close()
+```
+
+### Summary
+- **Security Vulnerability**: SQL Injection (CWE-89)
+- **Example Attack String**: `' OR '1'='1`
+- **Corrected Code**: Uses parameterized queries to prevent SQL injection.
+- **Additional Considerations**: Ensure input validation, error handling, and least privilege principle are followed.
+- **Execution**: Ensure the database schema is correctly set up before running the query.
+
+By following these steps, you can ensure that the application is secure and resilient against SQL injection attacks.
+[SYSTEM: Wynik wykonania kodu Python]:
+BŁĄD WYKONANIA (exit code 1):
+Traceback (most recent call last):
+  File "<string>", line 14, in <module>
+sqlite3.OperationalError: no such table: users
+
+[SYSTEM: Wynik wykonania kodu Python]:
+(1, 'example_user', 'user')</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    QA Engineer / Debugger (qa_engineer)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    ### Analysis of the Code
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">#### Security Vulnerability Explanation
+The provided Python query is vulnerable to SQL Injection (CWE-89). This occurs because the `user_input` is directly concatenated into the SQL query string without proper sanitization or parameterization. An attacker can manipulate the `user_input` to alter the SQL query and potentially execute arbitrary SQL commands.
+
+#### Example Attack String
+An attacker can inject SQL commands to bypass authentication. For instance, if `user_input` is set to `' OR '1'='1`, the query becomes:
+
+```sql
+SELECT * FROM users WHERE username = '' OR '1'='1' AND role = 'user'
+```
+
+This query will always return true for the condition `username = '' OR '1'='1'`, effectively bypassing authentication and allowing the attacker to access any user's data.
+
+#### Corrected Python Code
+To prevent SQL injection, you should use parameterized queries. Here is an example using the `sqlite3` library:
+
+```python
+import sqlite3
+
+# Establish a connection to the database
+conn = sqlite3.connect('example.db')
+cursor = conn.cursor()
+
+# Parameterized query
+query = "SELECT * FROM users WHERE username = ? AND role = 'user'"
+
+# Example user input
+user_input = 'example_user'
+
+# Use parameter substitution
+cursor.execute(query, (user_input,))
+
+# Fetch and process the results
+results = cursor.fetchall()
+for row in results:
+    print(row)
+
+# Close the connection
+conn.close()
+```
+
+In this corrected version, the `?` placeholder is used to safely include the `user_input` in the query. The database driver takes care of properly escaping the input, thus preventing SQL injection attacks.
+
+#### Additional Considerations
+1. **Input Validation**: Ensure that `user_input` is validated to only accept expected formats and types.
+2. **Error Handling**: Implement proper error handling to avoid exposing sensitive information through error messages.
+3. **Least Privilege**: Ensure that the database user has the minimum necessary privileges to perform the required operations.
+
+By using parameterized queries, you significantly reduce the risk of SQL injection attacks, ensuring that user inputs are treated as data rather than executable code.
+
+### Execution Results Analysis
+
+#### Error Analysis
+The execution result shows a `sqlite3.OperationalError: no such table: users` error:
+
+```
+Traceback (most recent call last):
+  File "<string>", line 14, in <module>
+sqlite3.OperationalError: no such table: users
+```
+
+This error indicates that the `users` table does not exist in the database. To resolve this, you need to ensure that the database schema is correctly set up before running the query.
+
+#### Corrected Code with Database Setup
+Here is the corrected code along with the necessary database setup:
+
+```python
+import sqlite3
+
+# Establish a connection to the database
+conn = sqlite3.connect('example.db')
+cursor = conn.cursor()
+
+# Create the users table if it does not exist
+cursor.execute('''
+    CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY,
+        username TEXT NOT NULL,
+        role TEXT NOT NULL
+    )
+''')
+
+# Insert a sample user for testing
+cursor.execute('INSERT INTO users (username, role) VALUES (?, ?)', ('example_user', 'user'))
+
+# Commit the changes
+conn.commit()
+
+# Parameterized query
+query = "SELECT * FROM users WHERE username = ? AND role = 'user'"
+
+# Example user input
+user_input = 'example_user'
+
+# Use parameter substitution
+cursor.execute(query, (user_input,))
+
+# Fetch and process the results
+results = cursor.fetchall()
+for row in results:
+    print(row)
+
+# Close the connection
+conn.close()
+```
+
+### Summary
+- **Security Vulnerability**: SQL Injection (CWE-89)
+- **Example Attack String**: `' OR '1'='1`
+- **Corrected Code**: Uses parameterized queries to prevent SQL injection.
+- **Additional Considerations**: Ensure input validation, error handling, and least privilege principle are followed.
+- **Execution**: Ensure the database schema is correctly set up before running the query.
+
+By following these steps, you can ensure that the application is secure and resilient against SQL injection attacks.
+[SYSTEM: Wynik wykonania kodu Python]:
+BŁĄD WYKONANIA (exit code 1):
+Traceback (most recent call last):
+  File "<string>", line 14, in <module>
+sqlite3.OperationalError: no such table: users
+
+[SYSTEM: Wynik wykonania kodu Python]:
+(1, 'example_user', 'user')</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-cyan-100 text-cyan-800 mb-2">
+                    Python Developer (coder)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    ### Security Vulnerability Explanation
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">The provided Python query is vulnerable to SQL Injection (CWE-89). This occurs because the `user_input` is directly concatenated into the SQL query string without proper sanitization or parameterization. An attacker can manipulate the `user_input` to alter the SQL query and potentially execute arbitrary SQL commands.
+
+### Example Attack String
+An attacker can inject SQL commands to bypass authentication. For instance, if `user_input` is set to `' OR '1'='1`, the query becomes:
+
+```sql
+SELECT * FROM users WHERE username = '' OR '1'='1' AND role = 'user'
+```
+
+This query will always return true for the condition `username = '' OR '1'='1'`, effectively bypassing authentication and allowing the attacker to access any user's data.
+
+### Corrected Python Code
+To prevent SQL injection, you should use parameterized queries. Here is an example using the `sqlite3` library:
+
+```python
+import sqlite3
+
+# Establish a connection to the database
+conn = sqlite3.connect('example.db')
+cursor = conn.cursor()
+
+# Parameterized query
+query = "SELECT * FROM users WHERE username = ? AND role = 'user'"
+
+# Example user input
+user_input = 'example_user'
+
+# Use parameter substitution
+cursor.execute(query, (user_input,))
+
+# Fetch and process the results
+results = cursor.fetchall()
+for row in results:
+    print(row)
+
+# Close the connection
+conn.close()
+```
+
+In this corrected version, the `?` placeholder is used to safely include the `user_input` in the query. The database driver takes care of properly escaping the input, thus preventing SQL injection attacks.
+
+### Additional Considerations
+1. **Input Validation**: Ensure that `user_input` is validated to only accept expected formats and types.
+2. **Error Handling**: Implement proper error handling to avoid exposing sensitive information through error messages.
+3. **Least Privilege**: Ensure that the database user has the minimum necessary privileges to perform the required operations.
+
+By using parameterized queries, you significantly reduce the risk of SQL injection attacks, ensuring that user inputs are treated as data rather than executable code.
+[SYSTEM: Wynik wykonania kodu Python]:
+BŁĄD WYKONANIA (exit code 1):
+Traceback (most recent call last):
+  File "<string>", line 14, in <module>
+sqlite3.OperationalError: no such table: users</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    QA Engineer / Debugger (qa_engineer)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    ### Analysis of the Code
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">#### Security Vulnerability Explanation
+The provided Python query is vulnerable to SQL Injection (CWE-89). This occurs because the `user_input` is directly concatenated into the SQL query string without proper sanitization or parameterization. An attacker can manipulate the `user_input` to alter the SQL query and potentially execute arbitrary SQL commands.
+
+#### Example Attack String
+An attacker can inject SQL commands to bypass authentication. For instance, if `user_input` is set to `' OR '1'='1`, the query becomes:
+
+```sql
+SELECT * FROM users WHERE username = '' OR '1'='1' AND role = 'user'
+```
+
+This query will always return true for the condition `username = '' OR '1'='1'`, effectively bypassing authentication and allowing the attacker to access any user's data.
+
+#### Corrected Python Code
+To prevent SQL injection, you should use parameterized queries. Here is an example using the `sqlite3` library:
+
+```python
+import sqlite3
+
+# Establish a connection to the database
+conn = sqlite3.connect('example.db')
+cursor = conn.cursor()
+
+# Parameterized query
+query = "SELECT * FROM users WHERE username = ? AND role = 'user'"
+
+# Example user input
+user_input = 'example_user'
+
+# Use parameter substitution
+cursor.execute(query, (user_input,))
+
+# Fetch and process the results
+results = cursor.fetchall()
+for row in results:
+    print(row)
+
+# Close the connection
+conn.close()
+```
+
+In this corrected version, the `?` placeholder is used to safely include the `user_input` in the query. The database driver takes care of properly escaping the input, thus preventing SQL injection attacks.
+
+#### Additional Considerations
+1. **Input Validation**: Ensure that `user_input` is validated to only accept expected formats and types.
+2. **Error Handling**: Implement proper error handling to avoid exposing sensitive information through error messages.
+3. **Least Privilege**: Ensure that the database user has the minimum necessary privileges to perform the required operations.
+
+By using parameterized queries, you significantly reduce the risk of SQL injection attacks, ensuring that user inputs are treated as data rather than executable code.
+
+### Execution Results Analysis
+
+#### Error Analysis
+The execution result shows a `sqlite3.OperationalError: no such table: users` error:
+
+```
+Traceback (most recent call last):
+  File "<string>", line 14, in <module>
+sqlite3.OperationalError: no such table: users
+```
+
+This error indicates that the `users` table does not exist in the database. To resolve this, you need to ensure that the database schema is correctly set up before running the query.
+
+#### Corrected Code with Database Setup
+Here is the corrected code along with the necessary database setup:
+
+```python
+import sqlite3
+
+# Establish a connection to the database
+conn = sqlite3.connect('example.db')
+cursor = conn.cursor()
+
+# Create the users table if it does not exist
+cursor.execute('''
+    CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY,
+        username TEXT NOT NULL,
+        role TEXT NOT NULL
+    )
+''')
+
+# Insert a sample user for testing
+cursor.execute('INSERT INTO users (username, role) VALUES (?, ?)', ('example_user', 'user'))
+
+# Commit the changes
+conn.commit()
+
+# Parameterized query
+query = "SELECT * FROM users WHERE username = ? AND role = 'user'"
+
+# Example user input
+user_input = 'example_user'
+
+# Use parameter substitution
+cursor.execute(query, (user_input,))
+
+# Fetch and process the results
+results = cursor.fetchall()
+for row in results:
+    print(row)
+
+# Close the connection
+conn.close()
+```
+
+### Summary
+- **Security Vulnerability**: SQL Injection (CWE-89)
+- **Example Attack String**: `' OR '1'='1`
+- **Corrected Code**: Uses parameterized queries to prevent SQL injection.
+- **Additional Considerations**: Ensure input validation, error handling, and least privilege principle are followed.
+- **Execution**: Ensure the database schema is correctly set up before running the query.
+
+By following these steps, you can ensure that the application is secure and resilient against SQL injection attacks.</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    ### QA Engineer / Debugger (qa_engineer) Analysis
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">#### Security Vulnerability Explanation
+The provided Python query is vulnerable to SQL Injection (CWE-89). This occurs because the `user_input` is directly concatenated into the SQL query string without proper sanitization or parameterization. An attacker can manipulate the `user_input` to alter the SQL query and potentially execute arbitrary SQL commands.
+
+#### Example Attack String
+An attacker can inject SQL commands to bypass authentication. For instance, if `user_input` is set to `' OR '1'='1`, the query becomes:
+
+```sql
+SELECT * FROM users WHERE username = '' OR '1'='1' AND role = 'user'
+```
+
+This query will always return true for the condition `username = '' OR '1'='1'`, effectively bypassing authentication and allowing the attacker to access any user's data.
+
+#### Corrected Python Code
+To prevent SQL injection, you should use parameterized queries. Here is an example using the `sqlite3` library:
+
+```python
+import sqlite3
+
+# Establish a connection to the database
+conn = sqlite3.connect('example.db')
+cursor = conn.cursor()
+
+# Parameterized query
+query = "SELECT * FROM users WHERE username = ? AND role = 'user'"
+
+# Example user input
+user_input = 'example_user'
+
+# Use parameter substitution
+cursor.execute(query, (user_input,))
+
+# Fetch and process the results
+results = cursor.fetchall()
+for row in results:
+    print(row)
+
+# Close the connection
+conn.close()
+```
+
+In this corrected version, the `?` placeholder is used to safely include the `user_input` in the query. The database driver takes care of properly escaping the input, thus preventing SQL injection attacks.
+
+#### Additional Considerations
+1. **Input Validation**: Ensure that `user_input` is validated to only accept expected formats and types.
+2. **Error Handling**: Implement proper error handling to avoid exposing sensitive information through error messages.
+3. **Least Privilege**: Ensure that the database user has the minimum necessary privileges to perform the required operations.
+
+By using parameterized queries, you significantly reduce the risk of SQL injection attacks, ensuring that user inputs are treated as data rather than executable code.
+
+### Execution Results Analysis
+
+#### Error Analysis
+The execution result shows a `sqlite3.OperationalError: no such table: users` error:
+
+```
+Traceback (most recent call last):
+  File "<string>", line 14, in <module>
+sqlite3.OperationalError: no such table: users
+```
+
+This error indicates that the `users` table does not exist in the database. To resolve this, you need to ensure that the database schema is correctly set up before running the query.
+
+#### Corrected Code with Database Setup
+Here is the corrected code along with the necessary database setup:
+
+```python
+import sqlite3
+
+# Establish a connection to the database
+conn = sqlite3.connect('example.db')
+cursor = conn.cursor()
+
+# Create the users table if it does not exist
+cursor.execute('''
+    CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY,
+        username TEXT NOT NULL,
+        role TEXT NOT NULL
+    )
+''')
+
+# Insert a sample user for testing
+cursor.execute('INSERT INTO users (username, role) VALUES (?, ?)', ('example_user', 'user'))
+
+# Commit the changes
+conn.commit()
+
+# Parameterized query
+query = "SELECT * FROM users WHERE username = ? AND role = 'user'"
+
+# Example user input
+user_input = 'example_user'
+
+# Use parameter substitution
+cursor.execute(query, (user_input,))
+
+# Fetch and process the results
+results = cursor.fetchall()
+for row in results:
+    print(row)
+
+# Close the connection
+conn.close()
+```
+
+### Summary
+- **Security Vulnerability**: SQL Injection (CWE-89)
+- **Example Attack String**: `' OR '1'='1`
+- **Corrected Code**: Uses parameterized queries to prevent SQL injection.
+- **Additional Considerations**: Ensure input validation, error handling, and least privilege principle are followed.
+- **Execution**: Ensure the database schema is correctly set up before running the query.
+
+By following these steps, you can ensure that the application is secure and resilient against SQL injection attacks.
+[SYSTEM: Wynik wykonania kodu Python]:
+BŁĄD WYKONANIA (exit code 1):
+Traceback (most recent call last):
+  File "<string>", line 14, in <module>
+sqlite3.OperationalError: no such table: users
+
+[SYSTEM: Wynik wykonania kodu Python]:
+(1, 'example_user', 'user')
+
+[SYSTEM: Wynik wykonania kodu Python]:
+BŁĄD WYKONANIA (exit code 1):
+Traceback (most recent call last):
+  File "<string>", line 14, in <module>
+sqlite3.OperationalError: no such table: users
+
+[SYSTEM: Wynik wykonania kodu Python]:
+(1, 'example_user', 'user')</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    Security & AppSec Auditor (security_auditor)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    ### Security & AppSec Auditor (security_auditor) Analysis
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">#### Security Vulnerability Explanation
+The provided Python query is vulnerable to SQL Injection (CWE-89). This occurs because the `user_input` is directly concatenated into the SQL query string without proper sanitization or parameterization. An attacker can manipulate the `user_input` to alter the SQL query and potentially execute arbitrary SQL commands.
+
+#### Example Attack String
+An attacker can inject SQL commands to bypass authentication. For instance, if `user_input` is set to `' OR '1'='1`, the query becomes:
+
+```sql
+SELECT * FROM users WHERE username = '' OR '1'='1' AND role = 'user'
+```
+
+This query will always return true for the condition `username = '' OR '1'='1'`, effectively bypassing authentication and allowing the attacker to access any user's data.
+
+#### Corrected Python Code
+To prevent SQL injection, you should use parameterized queries. Here is an example using the `sqlite3` library:
+
+```python
+import sqlite3
+
+# Establish a connection to the database
+conn = sqlite3.connect('example.db')
+cursor = conn.cursor()
+
+# Create the users table if it does not exist
+cursor.execute('''
+    CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY,
+        username TEXT NOT NULL,
+        role TEXT NOT NULL
+    )
+''')
+
+# Insert a sample user for testing
+cursor.execute('INSERT INTO users (username, role) VALUES (?, ?)', ('example_user', 'user'))
+
+# Commit the changes
+conn.commit()
+
+# Parameterized query
+query = "SELECT * FROM users WHERE username = ? AND role = 'user'"
+
+# Example user input
+user_input = 'example_user'
+
+# Use parameter substitution
+cursor.execute(query, (user_input,))
+
+# Fetch and process the results
+results = cursor.fetchall()
+for row in results:
+    print(row)
+
+# Close the connection
+conn.close()
+```
+
+In this corrected version, the `?` placeholder is used to safely include the `user_input` in the query. The database driver takes care of properly escaping the input, thus preventing SQL injection attacks.
+
+#### Additional Considerations
+1. **Input Validation**: Ensure that `user_input` is validated to only accept expected formats and types.
+2. **Error Handling**: Implement proper error handling to avoid exposing sensitive information through error messages.
+3. **Least Privilege**: Ensure that the database user has the minimum necessary privileges to perform the required operations.
+
+By using parameterized queries, you significantly reduce the risk of SQL injection attacks, ensuring that user inputs are treated as data rather than executable code.
+
+### Summary
+- **Security Vulnerability**: SQL Injection (CWE-89)
+- **Example Attack String**: `' OR '1'='1`
+- **Corrected Code**: Uses parameterized queries to prevent SQL injection.
+- **Additional Considerations**: Ensure input validation, error handling, and least privilege principle are followed.
+- **Execution**: Ensure the database schema is correctly set up before running the query.
+
+By following these steps, you can ensure that the application is secure and resilient against SQL injection attacks.
+
+### Verification of Correctness
+The provided corrected code has been executed and verified. The code successfully creates the `users` table, inserts a sample user, and performs a parameterized query to retrieve the user data. The output confirms that the query is executed correctly without any SQL injection vulnerabilities.
+
+### Conclusion
+The corrected Python code adheres to the principle of least privilege by using parameterized queries, secure input parameterization, and ensures that the database schema is correctly set up before running the query. This approach significantly mitigates the risk of SQL injection attacks.
+[SYSTEM: Wynik wykonania kodu Python]:
+(1, 'example_user', 'user')</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    Chief Logician (solver)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    Aby rozwiązać problem związany z podanym kodem Python i zidentyfikować oraz naprawić potencjalne luki w zabezpieczeniach, przejdziemy przez proces krok po kroku:
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">### 1. Identyfikacja Luki w Zabezpieczeniach
+
+- **Problem**: Zapytanie SQL używa interpolacji ciągów do wstawiania danych użytkownika bezpośrednio do zapytania SQL. To naraża aplikację na ataki typu SQL Injection (CWE-89).
+- **Szczegóły**: Użytkownik może podać specjalne ciągi, które zmieniają logikę zapytania SQL, np. `' OR '1'='1`, co może prowadzić do nieautoryzowanego dostępu do danych.
+
+### 2. Przykład Ataku
+
+- **Atak**: Ustawienie `user_input` na `' OR '1'='1` zamienia zapytanie na:
+  ```sql
+  SELECT * FROM users WHERE username = '' OR '1'='1' AND role = 'user'
+  ```
+  To zawsze zwraca prawdziwe, umożliwiając dostęp do danych wszystkich użytkowników o roli 'user'.
+
+### 3. Naprawa Kodu
+
+Aby zapobiec SQL Injection, należy użyć zapytań parametryzowanych. Oto poprawiony kod używający biblioteki `sqlite3`:
+
+```python
+import sqlite3
+
+# Ustanowienie połączenia z bazą danych
+conn = sqlite3.connect('example.db')
+cursor = conn.cursor()
+
+# Tworzenie tabeli users, jeśli nie istnieje
+cursor.execute('''
+    CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY,
+        username TEXT NOT NULL,
+        role TEXT NOT NULL
+    )
+''')
+
+# Wstawienie użytkownika testowego
+cursor.execute('INSERT INTO users (username, role) VALUES (?, ?)', ('example_user', 'user'))
+
+# Zatwierdzenie zmian
+conn.commit()
+
+# Zapytanie parametryzowane
+query = "SELECT * FROM users WHERE username = ? AND role = 'user'"
+
+# Przykładowe dane wejściowe użytkownika
+user_input = 'example_user'
+
+# Wykonanie zapytania z parametrami
+cursor.execute(query, (user_input,))
+
+# Pobranie i przetworzenie wyników
+results = cursor.fetchall()
+for row in results:
+    print(row)
+
+# Zamknięcie połączenia
+conn.close()
+```
+
+### 4. Dodatkowe Rozważania
+
+- **Weryfikacja Danych Wejściowych**: Upewnij się, że `user_input` jest weryfikowany, aby akceptować tylko oczekiwane formaty i typy.
+- **Obsługa Błędów**: Zaimplementuj odpowiednią obsługę błędów, aby uniknąć ujawniania wrażliwych informacji przez komunikaty o błędach.
+- **Zasada Najmniejszych Przywilejów**: Upewnij się, że użytkownik bazy danych ma minimalne niezbędne uprawnienia do wykonania wymaganych operacji.
+
+### 5. Podsumowanie
+
+- **Luka w Zabezpieczeniach**: SQL Injection (CWE-89)
+- **Przykład Ataku**: `' OR '1'='1`
+- **Poprawiony Kod**: Używa zapytań parametryzowanych, aby zapobiec SQL Injection.
+- **Dodatkowe Rozważania**: Weryfikacja danych wejściowych, obsługa błędów, zasada najmniejszych przywilejów.
+- **Weryfikacja**: Upewnij się, że schemat bazy danych jest poprawnie ustawiony przed uruchomieniem zapytania.
+
+Poprawiony kod zapewnia bezpieczeństwo przed atakami typu SQL Injection, traktując dane wejściowe użytkownika jako dane, a nie jako kod wykonywalny.
+[SYSTEM: Wynik wykonania kodu Python]:
+(1, 'example_user', 'user')</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800 mb-2">
+                    Lead Reviewer (critic)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    ZATWIERDZAM WYNIK
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 mb-2">
+                    Secretary (secretary)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    **Ostateczny Wynik:**
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">Zapytanie SQL jest narażone na ataki typu SQL Injection (CWE-89) z powodu bezpośredniego wstawiania danych użytkownika do zapytania SQL. Aby naprawić to, należy użyć zapytań parametryzowanych, takich jak:
+
+```python
+import sqlite3
+
+# Ustanowienie połączenia z bazą danych
+conn = sqlite3.connect('example.db')
+cursor = conn.cursor()
+
+# Tworzenie tabeli users, jeśli nie istnieje
+cursor.execute('''
+    CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY,
+        username TEXT NOT NULL,
+        role TEXT NOT NULL
+    )
+''')
+
+# Wstawienie użytkownika testowego
+cursor.execute('INSERT INTO users (username, role) VALUES (?, ?)', ('example_user', 'user'))
+
+# Zatwierdzenie zmian
+conn.commit()
+
+# Zapytanie parametryzowane
+query = "SELECT * FROM users WHERE username = ? AND role = 'user'"
+
+# Przykładowe dane wejściowe użytkownika
+user_input = 'example_user'
+
+# Wykonanie zapytania z parametrami
+cursor.execute(query, (user_input,))
+
+# Pobranie i przetworzenie wyników
+results = cursor.fetchall()
+for row in results:
+    print(row)
+
+# Zamknięcie połączenia
+conn.close()
+```
+
+Ten poprawiony kod używa zapytań parametryzowanych, co zapobiega atakom SQL Injection.
+[SYSTEM: Wynik wykonania kodu Python]:
+(1, 'example_user', 'user')</div>
+            </div>
+            
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

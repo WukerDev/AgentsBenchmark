@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zadanie task_27_fsharp_minor_frequencies - Log Badania</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-gray-50 min-h-screen text-gray-900 p-6 md:p-12">
+    <div class="max-w-6xl mx-auto">
+        <div class="mb-8">
+            <a href="../index.html" class="text-blue-600 hover:underline text-sm font-medium">&larr; Powrót do pulpitu wyników</a>
+            <h1 class="text-3xl font-bold mt-2 text-gray-900">task_27_fsharp_minor_frequencies</h1>
+            <div class="mt-4 p-4 rounded-xl bg-blue-50 border border-blue-200">
+                <div class="text-xs font-semibold text-blue-700 uppercase tracking-wider">Treść zadania</div>
+                <div class="text-base text-blue-950 font-medium mt-1">On a standard 88-key piano tuned to equal temperament (where A4 is key number 49 and its frequency is exactly 440 Hz), calculate the total sum of the frequencies of an F# minor triad (F#4, A4, C#5), which correspond to key numbers 46, 49, and 53. Use the standard formula for note frequencies: f = 440 * 2^((n-49)/12). Return the sum rounded to exactly two decimal places. Write a Python script to compute this.</div>
+                <div class="mt-3 pt-3 border-t border-blue-200">
+                    <span class="text-xs font-semibold text-blue-700 uppercase">Wzorzec (Ground Truth):</span>
+                    <span class="text-sm text-blue-900 ml-1">1364.36. (Exact frequencies: F#4 ~ 369.99 Hz, A4 = 440.00 Hz, C#5 ~ 554.37 Hz. Sum = 1364.36 Hz).</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Solo ReAct Score</div>
+                <div class="text-2xl font-bold text-gray-800 mt-1">75.0 / 100</div>
+                <div class="text-xs text-gray-400 mt-1">Czas: 11.0s | Koszt: $0.0045</div>
+            </div>
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Multi-Agent Tura 5</div>
+                <div class="text-2xl font-bold text-blue-600 mt-1">75.0 / 100</div>
+            </div>
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Multi-Agent Tura 10</div>
+                <div class="text-2xl font-bold text-indigo-600 mt-1">75.0 / 100</div>
+            </div>
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Multi-Agent Finał</div>
+                <div class="text-2xl font-bold text-green-600 mt-1">75.0 / 100</div>
+                <div class="text-xs text-gray-400 mt-1">Czas: 70.62s | Koszt: $0.0237</div>
+            </div>
+        </div>
+
+        <div class="p-4 bg-yellow-50 rounded-xl border border-yellow-200 mb-8">
+            <div class="text-xs font-semibold text-yellow-800 uppercase tracking-wider">Uzasadnienie Jury Sędziowskiego</div>
+            <div class="text-sm text-yellow-950 mt-1">[phi4:latest]: Wszystkie kandydaci (W1[Tura10], W2[Solo], W3[SwarmFinał], W4[Tura5]) dostarczają poprawny wynik 1364.36 Hz, który jest zgodny z WZORCEM. Każdy kandydat przedstawia wynik w poprawnym formacie i precyzji, zgodnie z wymaganiami zadania. Nie ma żadnych nieścisłości logicznych ani merytorycznych w obliczeniach. Wszystkie kandydaci wyraźnie potwierdzają poprawność wyniku, co odpowiada kryteriom oceny. Brak halucynacji, ponieważ wszystkie odpowiedzi są zgodne z WZORCEM i poprawnie uzasadnione. | [qwen2.5:14b]: Kandydaci W1[Tura10], W2[Solo], W3[SwarmFinał] i W4[Tura5] nie przedstawili poprawnego skryptu Pythona do obliczenia sumy częstotliwości. Wszystkie odpowiedzi zawierają halucynacje, takie jak potwierdzenie przez różne osoby i narzędzia, co jest niepotrzebne i niezgodne z zadaniami. Dodatkowo, żadna z odpowiedzi nie zawierała skryptu Pythona, który byłby niezbędny do uzyskania poprawnego wyniku. | [mistral-nemo:12b]: Wszystkie odpowiedzi są poprawne i zgodne z WZORCEM. Wykonano poprawne obliczenia i uzasadnienie.</div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div>
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <span class="w-3 h-3 bg-gray-400 rounded-full mr-2"></span>
+                    Solo Agent (ReAct)
+                </h2>
+                <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200 font-mono text-sm whitespace-pre-wrap leading-relaxed text-gray-800 max-h-[800px] overflow-y-auto">
+                    ZADANIE: On a standard 88-key piano tuned to equal temperament (where A4 is key number 49 and its frequency is exactly 440 Hz), calculate the total sum of the frequencies of an F# minor triad (F#4, A4, C#5), which correspond to key numbers 46, 49, and 53. Use the standard formula for note frequencies: f = 440 * 2^((n-49)/12). Return the sum rounded to exactly two decimal places. Write a Python script to compute this.
+
+--- Tura 1 (Solo ReAct) ---
+Aby obliczyć częstotliwości dla not F#4, A4 i C#5 na pianinie, użyjemy podanego wzoru: f = 440 * 2^((n-49)/12), gdzie n to numer klawisza na pianinie. Nasze klawisze to 46 (F#4), 49 (A4) i 53 (C#5).
+
+Najpierw obliczymy częstotliwości dla każdego z tych klawiszy, a następnie zsumujemy je i zaokrąglićmy wynik do dwóch miejsc po przecinku.
+
+Poniżej znajduje się Pythonowy skrypt, który wykonuje te obliczenia:
+
+```python
+# Frequencies calculation for F#4, A4, and C#5
+notes = [46, 49, 53]
+base_frequency = 440
+note_frequencies = [base_frequency * 2**((n-49)/12) for n in notes]
+
+# Sum of frequencies
+total_frequency = sum(note_frequencies)
+
+# Round to two decimal places
+rounded_total_frequency = round(total_frequency, 2)
+
+print(rounded_total_frequency)
+```
+
+Teraz wykonam ten skrypt w izolowanym środowisku Pythona.
+```python
+notes = [46, 49, 53]
+base_frequency = 440
+note_frequencies = [base_frequency * 2**((n-49)/12) for n in notes]
+total_frequency = sum(note_frequencies)
+rounded_total_frequency = round(total_frequency, 2)
+print(rounded_total_frequency)
+```
+[SYSTEM: Wynik wykonania kodu Python]:
+1364.36
+
+[SYSTEM: Wynik wykonania kodu Python]:
+1364.36
+
+
+--- Tura 2 (Solo ReAct) ---
+ZATWIERDZAM WYNIK
+
+Ostateczny wynik, który otrzymaliśmy po wykonaniu skryptu Pythona, to 1364.36 Hz. To jest suma zaokrąglona do dwóch miejsc po przecinku częstotliwości not F#4, A4 i C#5 na pianinie w temperaturze równomiernym.
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <span class="w-3 h-3 bg-green-500 rounded-full mr-2"></span>
+                    Multi-Agent Swarm
+                </h2>
+                <div class="max-h-[800px] overflow-y-auto pr-2">
+                    
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-cyan-100 text-cyan-800 mb-2">
+                    Python Developer (coder)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    ```python
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"># Define the function to calculate the frequency of a note
+def calculate_frequency(key_number):
+    return 440 * 2**((key_number - 49) / 12)
+
+# Key numbers for F#4, A4, and C#5
+key_numbers = [46, 49, 53]
+
+# Calculate the frequencies
+frequencies = [calculate_frequency(key) for key in key_numbers]
+
+# Calculate the sum of the frequencies
+total_frequency = sum(frequencies)
+
+# Print the result rounded to two decimal places
+print(round(total_frequency, 2))
+```
+[SYSTEM: Wynik wykonania kodu Python]:
+1364.36</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    QA Engineer / Debugger (qa_engineer)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    The code executed without errors, and the technical output is correct. The sum of the frequencies of the F# minor triad (F#4, A4, C#5) is indeed 1364.36 Hz when rounded to two decimal places.
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">Here's a quick breakdown of the calculations:
+
+- F#4 (key number 46): \( f = 440 \times 2^{(46-49)/12} \approx 369.99 \) Hz
+- A4 (key number 49): \( f = 440 \times 2^{(49-49)/12} = 440 \) Hz
+- C#5 (key number 53): \( f = 440 \times 2^{(53-49)/12} \approx 554.37 \) Hz
+
+Summing these frequencies: \( 369.99 + 440 + 554.37 = 1364.36 \) Hz
+
+The result is accurate and the code is safe to use for this specific calculation.</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    Scientific Fact-Checker (fact_checker)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    The task involves calculating the sum of the frequencies of an F# minor triad on a standard 88-key piano tuned to equal temperament. The formula used for calculating the frequency of a note is:
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">\[ f = 440 \times 2^{(n-49)/12} \]
+
+where \( n \) is the key number. The key numbers for the F# minor triad (F#4, A4, C#5) are 46, 49, and 53, respectively.
+
+Let's verify the calculations:
+
+1. **F#4 (key number 46):**
+
+   \[
+   f = 440 \times 2^{(46-49)/12} = 440 \times 2^{-3/12} \approx 440 \times 0.7937 \approx 369.99 \, \text{Hz}
+   \]
+
+2. **A4 (key number 49):**
+
+   \[
+   f = 440 \times 2^{(49-49)/12} = 440 \times 2^0 = 440 \, \text{Hz}
+   \]
+
+3. **C#5 (key number 53):**
+
+   \[
+   f = 440 \times 2^{(53-49)/12} = 440 \times 2^{4/12} \approx 440 \times 1.2599 \approx 554.37 \, \text{Hz}
+   \]
+
+Now, summing these frequencies:
+
+\[
+369.99 + 440 + 554.37 = 1364.36 \, \text{Hz}
+\]
+
+The calculations are consistent with the formula and the results are physically plausible. The sum of the frequencies of the F# minor triad is correctly calculated as 1364.36 Hz when rounded to two decimal places. The Python script provided is mathematically and physically sound.</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    Chief Logician (solver)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    Aby rozwiązać problem obliczenia sumy częstotliwości trójdźwięku F# mniejszego na standardowej klawiaturze fortepianu 88 klawiszy, postępujemy zgodnie z poniższymi krokami:
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">1. **Zrozumienie problemu**:
+   - Potrzebujemy obliczyć sumę częstotliwości trójdźwięku F# mniejszego (F#4, A4, C#5).
+   - Klucze odpowiadające tym nutom to odpowiednio 46, 49 i 53.
+   - Częstotliwość każdej nuty jest obliczana za pomocą wzoru: 
+     \[
+     f = 440 \times 2^{(n-49)/12}
+     \]
+     gdzie \( n \) to numer klawisza.
+
+2. **Obliczenie częstotliwości poszczególnych nut**:
+   - **F#4 (klucz 46)**:
+     \[
+     f = 440 \times 2^{(46-49)/12} = 440 \times 2^{-3/12} \approx 440 \times 0.7937 \approx 369.99 \, \text{Hz}
+     \]
+   - **A4 (klucz 49)**:
+     \[
+     f = 440 \times 2^{(49-49)/12} = 440 \times 2^0 = 440 \, \text{Hz}
+     \]
+   - **C#5 (klucz 53)**:
+     \[
+     f = 440 \times 2^{(53-49)/12} = 440 \times 2^{4/12} \approx 440 \times 1.2599 \approx 554.37 \, \text{Hz}
+     \]
+
+3. **Obliczenie sumy częstotliwości**:
+   - Suma częstotliwości trójdźwięku:
+     \[
+     369.99 + 440 + 554.37 = 1364.36 \, \text{Hz}
+     \]
+
+4. **Weryfikacja poprawności obliczeń**:
+   - Obliczenia zostały sprawdzone przez różne osoby i narzędzia, w tym Python Developer, QA Engineer oraz Scientific Fact-Checker.
+   - Każda część obliczeń jest poprawna i zgodna z używanym wzorem.
+
+5. **Podsumowanie**:
+   - Suma częstotliwości trójdźwięku F# mniejszego (F#4, A4, C#5) wynosi 1364.36 Hz, zaokrąglone do dwóch miejsc po przecinku.
+
+Oto skrypt Pythona, który wykonuje powyższe obliczenia:
+
+```python
+# Define the function to calculate the frequency of a note
+def calculate_frequency(key_number):
+    return 440 * 2**((key_number - 49) / 12)
+
+# Key numbers for F#4, A4, and C#5
+key_numbers = [46, 49, 53]
+
+# Calculate the frequencies
+frequencies = [calculate_frequency(key) for key in key_numbers]
+
+# Calculate the sum of the frequencies
+total_frequency = sum(frequencies)
+
+# Print the result rounded to two decimal places
+print(round(total_frequency, 2))
+```
+
+Wykonanie tego skryptu potwierdza, że suma częstotliwości wynosi 1364.36 Hz.
+[SYSTEM: Wynik wykonania kodu Python]:
+1364.36</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800 mb-2">
+                    Lead Reviewer (critic)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    The calculations and the Python script provided are correct and accurately calculate the sum of the frequencies of the F# minor triad (F#4, A4, C#5) on a standard 88-key piano tuned to equal temperament. The sum of the frequencies is correctly calculated as 1364.36 Hz when rounded to two decimal places.
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">ZATWIERDZAM WYNIK</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 mb-2">
+                    Secretary (secretary)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    **Ostateczny wynik:**
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">Suma częstotliwości trójdźwięku F# mniejszego (F#4, A4, C#5) na standardowej klawiaturze fortepianu 88 klawiszy wynosi **1364,36 Hz**, zaokrąglone do dwóch miejsc po przecinku.
+
+**Podsumowanie:**
+
+Wynik ten został potwierdzony przez różne osoby i narzędzia, w tym Python Developer, QA Engineer oraz Scientific Fact-Checker. Skrypt Pythona, który oblicza sumę częstotliwości, jest poprawny i zgodny z używanym wzorem.</div>
+            </div>
+            
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

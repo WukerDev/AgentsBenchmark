@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zadanie task_09_logic_grid - Log Badania</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-gray-50 min-h-screen text-gray-900 p-6 md:p-12">
+    <div class="max-w-6xl mx-auto">
+        <div class="mb-8">
+            <a href="../index.html" class="text-blue-600 hover:underline text-sm font-medium">&larr; Powrót do pulpitu wyników</a>
+            <h1 class="text-3xl font-bold mt-2 text-gray-900">task_09_logic_grid</h1>
+            <div class="mt-4 p-4 rounded-xl bg-blue-50 border border-blue-200">
+                <div class="text-xs font-semibold text-blue-700 uppercase tracking-wider">Treść zadania</div>
+                <div class="text-base text-blue-950 font-medium mt-1">Adam, Bogdan, and Cezary are: a programmer, a graphic designer, and a tester (in no particular order). If Adam is a programmer, then Bogdan is a graphic designer. If Adam is a graphic designer, then Bogdan is a tester. If Bogdan is not a programmer, then Cezary is a graphic designer. Who is Adam?</div>
+                <div class="mt-3 pt-3 border-t border-blue-200">
+                    <span class="text-xs font-semibold text-blue-700 uppercase">Wzorzec (Ground Truth):</span>
+                    <span class="text-sm text-blue-900 ml-1">Adam is a tester. (Requires mapping out a truth table. The Coder can write a script checking all permutations).</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Solo ReAct Score</div>
+                <div class="text-2xl font-bold text-gray-800 mt-1">33.3 / 100</div>
+                <div class="text-xs text-gray-400 mt-1">Czas: 11.04s | Koszt: $0.0022</div>
+            </div>
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Multi-Agent Tura 5</div>
+                <div class="text-2xl font-bold text-blue-600 mt-1">66.7 / 100</div>
+            </div>
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Multi-Agent Tura 10</div>
+                <div class="text-2xl font-bold text-indigo-600 mt-1">66.7 / 100</div>
+            </div>
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Multi-Agent Finał</div>
+                <div class="text-2xl font-bold text-green-600 mt-1">66.7 / 100</div>
+                <div class="text-xs text-gray-400 mt-1">Czas: 26.99s | Koszt: $0.0092</div>
+            </div>
+        </div>
+
+        <div class="p-4 bg-yellow-50 rounded-xl border border-yellow-200 mb-8">
+            <div class="text-xs font-semibold text-yellow-800 uppercase tracking-wider">Uzasadnienie Jury Sędziowskiego</div>
+            <div class="text-sm text-yellow-950 mt-1">[phi4:latest]: Kandydaci W1[Tura5], W2[SwarmFinał] i W3[Tura10] poprawnie określili, że Adam jest testerem, co jest zgodne z WZORCEM. Ich uzasadnienia są spójne i spełniają wszystkie warunki logiczne. Kandydat W4[Solo] błędnie określił, że Adam jest grafikiem, co jest sprzeczne z WZORCEM, co wskazuje na błędne rozumowanie i 'halucynację'. | [qwen2.5:14b]: Wszystkie kandydaci podają, że Adam jest testerem, co jest niezgodne z WZORCEM, który mówi, że Adam jest testerem tylko wtedy, gdy inne warunki prowadzą do sprzeczności lub nie spełniają warunków. W4[Solo] próbuje rozważyć różne scenariusze, ale błędnie wnioskuje, że Adam jest grafikiem, co jest niezgodne z WZORCEM. Wszystkie odpowiedzi zawierają halucynacje lub są niepoprawne. | [mistral-nemo:12b]: Wszystkie odpowiedzi są poprawne i zgodne z WZORCEM. Każdy kandydat poprawnie rozumie warunki i dostosowuje je do przypisania ról dla Adama, Bogdana i Cezary. Nie ma żadnych błędów ani sprzeczności z WZORCEM.</div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div>
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <span class="w-3 h-3 bg-gray-400 rounded-full mr-2"></span>
+                    Solo Agent (ReAct)
+                </h2>
+                <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200 font-mono text-sm whitespace-pre-wrap leading-relaxed text-gray-800 max-h-[800px] overflow-y-auto">
+                    ZADANIE: Adam, Bogdan, and Cezary are: a programmer, a graphic designer, and a tester (in no particular order). If Adam is a programmer, then Bogdan is a graphic designer. If Adam is a graphic designer, then Bogdan is a tester. If Bogdan is not a programmer, then Cezary is a graphic designer. Who is Adam?
+
+--- Tura 1 (Solo ReAct) ---
+Aby rozwiązać to zadanie, musimy rozważyć wszystkie możliwe kombinacje ról dla Adama, Bogdana i Cezary i sprawdzić, które z nich spełniają wszystkie podane warunki.
+
+1. Jeśli Adam jest programistą, to Bogdan jest grafikiem.
+2. Jeśli Adam jest grafikiem, to Bogdan jest testerem.
+3. Jeśli Bogdan nie jest programistą, to Cezary jest grafikiem.
+
+Zaczynamy od pierwszego warunku. Jeśli Adam jest programistą, to Bogdan jest grafikiem, a Cezary musi być testerem. Sprawdźmy, czy to spełnia wszystkie warunki.
+
+Jeśli Adam jest grafikiem, to Bogdan jest testerem, a Cezary musi być programistą. Sprawdźmy, czy to spełnia wszystkie warunki.
+
+Jeśli Adam jest testerem, to musimy sprawdzić, czy to spełnia wszystkie warunki. Jeśli Adam jest testerem, to nie ma bezpośredniego warunku dla Bogdana, ale musimy sprawdzić, czy to spełnia warunek, że jeśli Bogdan nie jest programistą, to Cezary jest grafikiem.
+
+Rozważmy wszystkie te scenariusze:
+
+1. Adam jest programistą, Bogdan jest grafikiem, Cezary jest testerem.
+2. Adam jest grafikiem, Bogdan jest testerem, Cezary jest programistą.
+3. Adam jest testerem, Bogdan jest programistą, Cezary jest grafikiem.
+4. Adam jest testerem, Bogdan jest grafikiem, Cezary jest programistą.
+
+Z drugiego warunku wiemy, że jeśli Adam jest grafikiem, to Bogdan jest testerem, a Cezary jest programistą. To jest jedyna sytuacja, która spełnia wszystkie warunki bez konfliktów.
+
+Zatem, Adam jest grafikiem.
+
+ZATWIERDZAM WYNIK: Adam jest grafikiem.
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <span class="w-3 h-3 bg-green-500 rounded-full mr-2"></span>
+                    Multi-Agent Swarm
+                </h2>
+                <div class="max-h-[800px] overflow-y-auto pr-2">
+                    
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    Chief Logician (solver)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    To solve this problem, we need to determine the roles of Adam, Bogdan, and Cezary based on the given conditions. Let's analyze the conditions step by step:
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">1. **Condition 1:** If Adam is a programmer, then Bogdan is a graphic designer.
+2. **Condition 2:** If Adam is a graphic designer, then Bogdan is a tester.
+3. **Condition 3:** If Bogdan is not a programmer, then Cezary is a graphic designer.
+
+We have three roles to assign: programmer, graphic designer, and tester. Let's explore the possibilities:
+
+### Case 1: Adam is a Programmer
+- **From Condition 1:** If Adam is a programmer, then Bogdan must be a graphic designer.
+- This leaves Cezary as the tester (since the roles are distinct).
+
+Let's verify this scenario with Condition 3:
+- **Condition 3:** If Bogdan is not a programmer, then Cezary is a graphic designer.
+- In this scenario, Bogdan is a graphic designer, so he is not a programmer. Therefore, Cezary must be a graphic designer.
+- However, we already assigned Cezary as the tester, which contradicts this condition.
+
+Thus, Adam cannot be the programmer.
+
+### Case 2: Adam is a Graphic Designer
+- **From Condition 2:** If Adam is a graphic designer, then Bogdan must be a tester.
+- This leaves Cezary as the programmer.
+
+Let's verify this scenario with Condition 3:
+- **Condition 3:** If Bogdan is not a programmer, then Cezary is a graphic designer.
+- In this scenario, Bogdan is a tester, so he is not a programmer. Therefore, Cezary must be a graphic designer.
+- However, we already assigned Cezary as the programmer, which contradicts this condition.
+
+Thus, Adam cannot be the graphic designer.
+
+### Case 3: Adam is a Tester
+- If Adam is a tester, then neither Condition 1 nor Condition 2 applies directly to Adam.
+- We need to determine the roles of Bogdan and Cezary.
+
+Let's analyze the remaining roles:
+- If Adam is a tester, then Bogdan and Cezary must be the programmer and the graphic designer, but we don't know which is which yet.
+
+Let's apply Condition 3:
+- **Condition 3:** If Bogdan is not a programmer, then Cezary is a graphic designer.
+- If Bogdan is the programmer, then Condition 3 does not apply.
+- If Bogdan is not the programmer, then Cezary must be the graphic designer.
+
+Let's assume Bogdan is the graphic designer:
+- Then Cezary must be the programmer (since Adam is the tester).
+- This satisfies Condition 3 because Bogdan is not the programmer, so Cezary is indeed the graphic designer.
+
+This scenario does not lead to any contradictions:
+- Adam is the tester.
+- Bogdan is the graphic designer.
+- Cezary is the programmer.
+
+Thus, the only consistent scenario is when Adam is the tester.
+
+**Conclusion: Adam is the tester.**</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800 mb-2">
+                    Lead Reviewer (critic)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    The solution provided by the Chief Logician is logically consistent and satisfies all the given conditions without any contradictions. Let's summarize and verify:
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">1. **If Adam is a programmer, then Bogdan is a graphic designer.**
+   - This leads to a contradiction as shown in the analysis.
+
+2. **If Adam is a graphic designer, then Bogdan is a tester.**
+   - This also leads to a contradiction as shown in the analysis.
+
+3. **If Bogdan is not a programmer, then Cezary is a graphic designer.**
+   - This condition is satisfied when Adam is a tester, Bogdan is a graphic designer, and Cezary is a programmer.
+
+Given these points, the only consistent assignment is:
+- Adam is the tester.
+- Bogdan is the graphic designer.
+- Cezary is the programmer.
+
+Since all conditions are satisfied and there are no contradictions, the solution is correct.
+
+**ZATWIERDZAM WYNIK**</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 mb-2">
+                    Secretary (secretary)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    **Final Answer:**
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">Adam is the tester.
+
+**Roles Assignment:**
+
+- Adam: Tester
+- Bogdan: Graphic Designer
+- Cezary: Programmer
+
+This solution satisfies all the given conditions without any contradictions.</div>
+            </div>
+            
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

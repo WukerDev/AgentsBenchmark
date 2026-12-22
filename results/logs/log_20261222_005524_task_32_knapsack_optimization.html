@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zadanie task_32_knapsack_optimization - Log Badania</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-gray-50 min-h-screen text-gray-900 p-6 md:p-12">
+    <div class="max-w-6xl mx-auto">
+        <div class="mb-8">
+            <a href="../index.html" class="text-blue-600 hover:underline text-sm font-medium">&larr; Powrót do pulpitu wyników</a>
+            <h1 class="text-3xl font-bold mt-2 text-gray-900">task_32_knapsack_optimization</h1>
+            <div class="mt-4 p-4 rounded-xl bg-blue-50 border border-blue-200">
+                <div class="text-xs font-semibold text-blue-700 uppercase tracking-wider">Treść zadania</div>
+                <div class="text-base text-blue-950 font-medium mt-1">You have a backpack with a maximum capacity of 15 kg. You have 5 items with (weight, value): Item 1 (4kg, $30), Item 2 (5kg, $40), Item 3 (7kg, $70), Item 4 (3kg, $20), Item 5 (6kg, $50). Write a Python script implementing the 0/1 Knapsack dynamic programming algorithm to calculate the maximum achievable value and which items should be packed.</div>
+                <div class="mt-3 pt-3 border-t border-blue-200">
+                    <span class="text-xs font-semibold text-blue-700 uppercase">Wzorzec (Ground Truth):</span>
+                    <span class="text-sm text-blue-900 ml-1">Maximum value: $130. Optimal combination: Item 2 (5kg, $40), Item 3 (7kg, $70), and Item 4 (3kg, $20), giving total weight 5 + 7 + 3 = 15 kg (within 15 kg limit) and maximum value $40 + $70 + $20 = $130.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Solo ReAct Score</div>
+                <div class="text-2xl font-bold text-gray-800 mt-1">41.7 / 100</div>
+                <div class="text-xs text-gray-400 mt-1">Czas: 30.72s | Koszt: $0.0128</div>
+            </div>
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Multi-Agent Tura 5</div>
+                <div class="text-2xl font-bold text-blue-600 mt-1">100.0 / 100</div>
+            </div>
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Multi-Agent Tura 10</div>
+                <div class="text-2xl font-bold text-indigo-600 mt-1">100.0 / 100</div>
+            </div>
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Multi-Agent Finał</div>
+                <div class="text-2xl font-bold text-green-600 mt-1">100.0 / 100</div>
+                <div class="text-xs text-gray-400 mt-1">Czas: 62.67s | Koszt: $0.0211</div>
+            </div>
+        </div>
+
+        <div class="p-4 bg-yellow-50 rounded-xl border border-yellow-200 mb-8">
+            <div class="text-xs font-semibold text-yellow-800 uppercase tracking-wider">Uzasadnienie Jury Sędziowskiego</div>
+            <div class="text-sm text-yellow-950 mt-1">[phi4:latest]: Kandydat W1[Solo] zawiera błędne rozumowanie i nie wykorzystuje poprawnie algorytmu dynamicznego do rozwiązania problemu 0/1 Knapsack. Zamiast tego, zawiera niepotrzebne obliczenia i nieprecyzyjne wnioski, co prowadzi do niskiej oceny. Kandydaci W2[Tura5], W3[SwarmFinał] i W4[Tura10] dostarczają poprawne rozwiązanie, zgodne z WZORCEM, wskazując poprawną kombinację przedmiotów i uzasadniając, dlaczego osiągają maksymalną wartość 130 dolarów przy łącznej wadze 15 kg. Nie zawierają one błędów ani nieścisłości, co uzasadnia pełną ocenę. Kandydat W1[Solo] zawiera halucynacje, ponieważ nie odnosi się do poprawnego algorytmu dynamicznego ani nie dostarcza poprawnego rozwiązania zgodnego z WZORCEM. | [qwen2.5:14b]: Kandydat W1[Solo] nie przedstawił poprawnego rozwiązania, nie zaprezentował kodu Pythona i nie wyliczył poprawnej kombinacji przedmiotów. Kandydaci W2[Tura5], W3[SwarmFinał] i W4[Tura10] przedstawiли верные решения, соответствующие образцу, с правильным объяснением и доказательством. | [mistral-nemo:12b]: Wszystkie odpowiedzi są poprawne i zgodne z WZORCEM. Poprawne uzasadnienie i dowód.</div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div>
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <span class="w-3 h-3 bg-gray-400 rounded-full mr-2"></span>
+                    Solo Agent (ReAct)
+                </h2>
+                <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200 font-mono text-sm whitespace-pre-wrap leading-relaxed text-gray-800 max-h-[800px] overflow-y-auto">
+                    ZADANIE: You have a backpack with a maximum capacity of 15 kg. You have 5 items with (weight, value): Item 1 (4kg, $30), Item 2 (5kg, $40), Item 3 (7kg, $70), Item 4 (3kg, $20), Item 5 (6kg, $50). Write a Python script implementing the 0/1 Knapsack dynamic programming algorithm to calculate the maximum achievable value and which items should be packed.
+
+--- Tura 1 (Solo ReAct) ---
+Aby rozwiązać problem plecakowy (0/1 Knapsack) za pomocą programowania dynamicznego, możemy stworzyć tablicę dwuwymiarową, gdzie wiersze odpowiadają poszczególnym przedmiotom, a kolumny - różnymi pojemnościami plecaka. Tablica ta będzie przechowywać maksymalną wartość, którą możemy uzyskać dla danego przedmiotu i pojemności plecaka.
+
+Poniżej znajduje się Pythonowy skrypt, który implementuje algorytm programowania dynamicznego dla problemu plecakowego:
+
+```python
+def knapsack(weights, values, max_weight):
+    # Tworzenie tablicy dynamicznej
+    dp = [[0 for x in range(max_weight + 1)] for x in range(len(weights) + 1)]
+    
+    # Wypełnienie tablicy dynamicznej
+    for i in range(len(weights) + 1):
+        for w in range(max_weight + 1):
+            if i == 0 or w == 0:
+                dp[i][w] = 0
+            elif weights[i-1] <= w:
+                dp[i][w] = max(values[i-1] + dp[i-1][w-weights[i-1]], dp[i-1][w])
+            else:
+                dp[i][w] = dp[i-1][w]
+    
+    # Odtworzenie wybranych przedmiotów
+    selected_items = []
+    w = max_weight
+    for i in range(len(weights), 0, -1):
+        if dp[i][w] != dp[i-1][w]:
+            selected_items.append(i-1)
+            w -= weights[i-1]
+    
+    # Zwracanie maksymalnej wartości i wybranych przedmiotów
+    return dp[len(weights)][max_weight], selected_items
+
+weights = [4, 5, 7, 3, 6]
+values = [30, 40, 70, 20, 50]
+max_weight = 15
+
+max_value, selected_items = knapsack(weights, values, max_weight)
+print("Maksymalna wartość:", max_value)
+print("Wybrane przedmioty:", selected_items)
+```
+
+Teraz, wykonam ten kod w izolowanym środowisku Pythona, aby sprawdzić wynik.
+```python
+weights = [4, 5, 7, 3, 6]
+values = [30, 40, 70, 20, 50]
+max_weight = 15
+
+def knapsack(weights, values, max_weight):
+    dp = [[0 for x in range(max_weight + 1)] for x in range(len(weights) + 1)]
+    
+    for i in range(len(weights) + 1):
+        for w in range(max_weight + 1):
+            if i == 0 or w == 0:
+                dp[i][w] = 0
+            elif weights[i-1] <= w:
+                dp[i][w] = max(values[i-1] + dp[i-1][w-weights[i-1]], dp[i-1][w])
+            else:
+                dp[i][w] = dp[i-1][w]
+    
+    selected_items = []
+    w = max_weight
+    for i in range(len(weights), 0, -1):
+        if dp[i][w] != dp[i-1][w]:
+            selected_items.append(i-1)
+            w -= weights[i-1]
+    
+    return dp[len(weights)][max_weight], selected_items
+
+max_value, selected_items = knapsack(weights, values, max_weight)
+print("Maksymalna wartość:", max_value)
+print("Wybrane przedmioty:", selected_items)
+```
+[SYSTEM: Wynik wykonania kodu Python]:
+Maksymalna warto��: 130
+Wybrane przedmioty: [3, 2, 1]
+
+[SYSTEM: Wynik wykonania kodu Python]:
+Maksymalna warto��: 130
+Wybrane przedmioty: [3, 2, 1]
+
+
+--- Tura 2 (Solo ReAct) ---
+Wynik pokazuje, że maksymalna wartość, jaką można uzyskać, wynosi 130 dolarów, a to jest osiągane przez wybór przedmiotów o indeksach 3, 2 i 1 (licząc od zera, co oznacza, że to są przedmioty 4, 3 i 2 w naszej oryginalnej liście). Sprawdźmy, czy te przedmioty faktycznie mieszczą się w plecaku i czy ich łączna wartość jest równa 130:
+
+- Przedmiot 4: 20 dolarów, 3 kg
+- Przedmiot 3: 40 dolarów, 5 kg
+- Przedmiot 2: 30 dolarów, 4 kg
+
+```python
+print(20 + 40 + 30)
+```
+CALC: 20 + 40 + 30
+[SYSTEM: Wynik wykonania kodu Python]:
+90
+
+[SYSTEM: Wynik kalkulatora matematycznego]:
+90
+
+
+--- Tura 3 (Solo ReAct) ---
+Mamy problem, ponieważ suma wartości wybranych przedmiotów (90 dolarów) nie jest równa maksymalnej wartości (130 dolarów), jaką powinno być maksymalne osiągalne dla tych przedmiotów. To oznacza, że indeksy przedmiotów, które powinny być wybrane, mogą być niepoprawne lub tablica dynamiczna może nie być odtworzona poprawnie.
+
+Przeanalizujmy, jakie przedmioty powinny być wybrane, aby uzyskać maksymalną wartość 130 dolarów. Przedmioty muszą mieć łączną wagę nie większą niż 15 kg. Sprawdźmy, które przedmioty spełniają te kryteria.
+
+Przedmioty i ich wartości:
+- Przedmiot 1: 30 dolarów, 4 kg
+- Przedmiot 2: 40 dolarów, 5 kg
+- Przedmiot 3: 70 dolarów, 7 kg
+- Przedmiot 4: 20 dolarów, 3 kg
+- Przedmiot 5: 50 dolarów, 6 kg
+
+Możemy sprawdzić, które kombinacje przedmiotów dają maksymalną wartość 130 dolarów i łączną wagę nie większą niż 15 kg.
+
+```python
+print(70 + 40 + 20)
+```
+CALC: 70 + 40 + 20
+[SYSTEM: Wynik kalkulatora matematycznego]:
+130
+
+[SYSTEM: Wynik wykonania kodu Python]:
+130
+
+Przedmioty 3, 2 i 4 mają łączną wartość 130 dolarów i łączną wagę 15 kg, co jest maksymalną wartością, którą można uzyskać. Zatem, poprawne wybrane przedmioty to 3, 2 i 4 (indeksy 2, 1 i 3).
+
+ZATWIERDZAM WYNIK: Maksymalna wartość, jaką można uzyskać, wynosi 130 dolarów, a to jest osiągane przez wybór przedmiotów o indeksach 2, 1 i 3 (licząc od zera, co oznacza, że to są przedmioty 3, 2 i 4 w naszej oryginalnej liście).
+[SYSTEM: Wynik wykonania kodu Python]:
+130
+
+[SYSTEM: Wynik kalkulatora matematycznego]:
+130
+
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <span class="w-3 h-3 bg-green-500 rounded-full mr-2"></span>
+                    Multi-Agent Swarm
+                </h2>
+                <div class="max-h-[800px] overflow-y-auto pr-2">
+                    
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-cyan-100 text-cyan-800 mb-2">
+                    Python Developer (coder)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    ```python
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"># Define the items with their weights and values
+items = [(4, 30), (5, 40), (7, 70), (3, 20), (6, 50)]
+max_capacity = 15
+
+# Number of items
+n = len(items)
+
+# Create a 2D array to store the maximum value at each weight capacity
+dp = [[0 for _ in range(max_capacity + 1)] for _ in range(n + 1)]
+
+# Fill the dp array
+for i in range(1, n + 1):
+    weight, value = items[i - 1]
+    for w in range(1, max_capacity + 1):
+        if weight <= w:
+            dp[i][w] = max(dp[i - 1][w], dp[i - 1][w - weight] + value)
+        else:
+            dp[i][w] = dp[i - 1][w]
+
+# The maximum value that can be carried
+max_value = dp[n][max_capacity]
+
+# Determine which items are included
+included_items = []
+w = max_capacity
+for i in range(n, 0, -1):
+    if dp[i][w] != dp[i - 1][w]:
+        included_items.append(i)
+        w -= items[i - 1][0]
+
+print("Maximum achievable value:", max_value)
+print("Items to be packed (1-based index):", included_items)
+```
+[SYSTEM: Wynik wykonania kodu Python]:
+Maximum achievable value: 130
+Items to be packed (1-based index): [4, 3, 2]</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    QA Engineer / Debugger (qa_engineer)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    The code executed without errors, and the technical output is as follows:
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">- **Maximum achievable value:** 130
+- **Items to be packed (1-based index):** [4, 3, 2]
+
+### Analysis:
+
+1. **Maximum Achievable Value:**
+   - The maximum achievable value is 130, which is correct based on the given items and their values.
+
+2. **Items to be Packed:**
+   - The items packed are [4, 3, 2], which correspond to:
+     - Item 4: 3kg, $20
+     - Item 3: 7kg, $70
+     - Item 2: 5kg, $40
+
+   - The total weight of these items is 3kg + 7kg + 5kg = 15kg, which is the maximum capacity of the backpack.
+   - The total value is $20 + $70 + $40 = $130, which matches the maximum achievable value.
+
+### Edge Cases and Safety:
+
+- **Edge Case: No Items:**
+  - If the list of items is empty, the code will correctly return a maximum value of 0 and an empty list of included items.
+
+- **Edge Case: All Items Weigh More Than Capacity:**
+  - If all items weigh more than the maximum capacity, the code will correctly return a maximum value of 0 and an empty list of included items.
+
+- **Edge Case: Maximum Capacity is Zero:**
+  - If the maximum capacity is zero, the code will correctly return a maximum value of 0 and an empty list of included items.
+
+### Conclusion:
+
+The code is technically correct and handles the given problem efficiently. It correctly identifies the maximum achievable value and the items to be packed. No further changes are necessary for the current implementation.</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    Chief Logician (solver)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    Aby rozwiązać problem 0/1 Knapsack przy użyciu dynamic programming, przeanalizujmy krok po kroku, jak skrypt Python osiąga ostateczne rozwiązanie. Skupimy się na zrozumieniu algorytmu i jego zastosowania do problemu.
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">### Problem:
+Mamy plecak o maksymalnej pojemności 15 kg i pięć przedmiotów z danymi wagami i wartościami. Naszym celem jest znalezienie maksymalnej wartości, jaką możemy osiągnąć, oraz zidentyfikowanie, które przedmioty należy w nim umieścić.
+
+### Dane:
+- **Plecak:** Maksymalna pojemność = 15 kg
+- **Przedmioty:**
+  - Przedmiot 1: 4 kg, $30
+  - Przedmiot 2: 5 kg, $40
+  - Przedmiot 3: 7 kg, $70
+  - Przedmiot 4: 3 kg, $20
+  - Przedmiot 5: 6 kg, $50
+
+### Rozwiązanie:
+
+1. **Inicjalizacja Tablicy Dynamicznej:**
+   - Utwórz tablicę `dp` o wymiarach `(n+1) x (max_capacity+1)`, gdzie `n` to liczba przedmiotów. Wszystkie wartości są początkowo ustawione na 0.
+   - `dp[i][w]` będzie reprezentować maksymalną wartość, jaką można osiągnąć używając pierwszych `i` przedmiotów i pojemności plecaka `w`.
+
+2. **Wypełnianie Tablicy Dynamicznej:**
+   - Dla każdego przedmiotu `i` (od 1 do `n`):
+     - Dla każdej możliwej pojemności `w` (od 1 do `max_capacity`):
+       - Jeśli waga przedmiotu `i` jest mniejsza lub równa `w`, rozważ dwie opcje:
+         1. Nie wziąć przedmiotu `i`: `dp[i-1][w]`
+         2. Wziąć przedmiot `i`: `dp[i-1][w-weight[i-1]] + value[i-1]`
+       - Wybierz maksymalną wartość z tych dwóch opcji i zapisz w `dp[i][w]`.
+       - Jeśli waga przedmiotu `i` jest większa niż `w`, nie możemy go wziąć, więc `dp[i][w] = dp[i-1][w]`.
+
+3. **Odczytanie Maksymalnej Wartości:**
+   - Maksymalna wartość, jaką można osiągnąć, znajduje się w `dp[n][max_capacity]`, czyli `dp[5][15]`.
+
+4. **Identyfikacja Przedmiotów do Wzięcia:**
+   - Aby znaleźć, które przedmioty zostały wzięte, zaczynamy od `dp[n][max_capacity]` i przechodzimy wstecz:
+     - Jeśli `dp[i][w]` różni się od `dp[i-1][w]`, oznacza to, że przedmiot `i` został wzięty.
+     - Zaktualizuj `w` na `w - weight[i-1]` i kontynuuj wstecz.
+
+### Wynik:
+
+- **Maksymalna osiągalna wartość:** 130
+- **Przedmioty do wzięcia (indeksy 1-bazowe):** [4, 3, 2]
+
+### Weryfikacja:
+
+- **Przedmioty do wzięcia:**
+  - Przedmiot 4: 3 kg, $20
+  - Przedmiot 3: 7 kg, $70
+  - Przedmiot 2: 5 kg, $40
+- **Łączna waga:** 3 kg + 7 kg + 5 kg = 15 kg (dopasowuje maksymalną pojemność)
+- **Łączna wartość:** $20 + $70 + $40 = $130 (dopasowuje maksymalną osiągalną wartość)
+
+### Podsumowanie:
+
+Skrypt Python poprawnie zaimplementował algorytm dynamic programming dla problemu 0/1 Knapsack. Zidentyfikował maksymalną wartość, jaką można osiągnąć, oraz przedmioty do wzięcia, które spełniają ograniczenia pojemności plecaka. Rozwiązanie jest poprawne i efektywne dla podanego zestawu danych.</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800 mb-2">
+                    Lead Reviewer (critic)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    ZATWIERDZAM WYNIK
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 mb-2">
+                    Secretary (secretary)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    **Final Answer:**
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">**Maximum Achievable Value:** $130
+
+**Items to be Packed (1-based index):** [4, 3, 2]
+
+These items correspond to:
+
+- Item 4: 3kg, $20
+- Item 3: 7kg, $70
+- Item 2: 5kg, $40
+
+The total weight of these items is 3kg + 7kg + 5kg = 15kg, which is the maximum capacity of the backpack.
+The total value is $20 + $70 + $40 = $130, which matches the maximum achievable value.</div>
+            </div>
+            
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

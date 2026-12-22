@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zadanie task_16_obfuscated_code - Log Badania</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-gray-50 min-h-screen text-gray-900 p-6 md:p-12">
+    <div class="max-w-6xl mx-auto">
+        <div class="mb-8">
+            <a href="../index.html" class="text-blue-600 hover:underline text-sm font-medium">&larr; Powrót do pulpitu wyników</a>
+            <h1 class="text-3xl font-bold mt-2 text-gray-900">task_16_obfuscated_code</h1>
+            <div class="mt-4 p-4 rounded-xl bg-blue-50 border border-blue-200">
+                <div class="text-xs font-semibold text-blue-700 uppercase tracking-wider">Treść zadania</div>
+                <div class="text-base text-blue-950 font-medium mt-1">Given the following Python code: `print(''.join([chr(ord(c) + 1) for c in 'V`kd`r']))`. What exactly will this code print to the console? Execute it and provide the result.</div>
+                <div class="mt-3 pt-3 border-t border-blue-200">
+                    <span class="text-xs font-semibold text-blue-700 uppercase">Wzorzec (Ground Truth):</span>
+                    <span class="text-sm text-blue-900 ml-1">It will print 'Waleas'. (This is a simple Caesar cipher shifted by 1. The Coder must run the code and return the result).</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Solo ReAct Score</div>
+                <div class="text-2xl font-bold text-gray-800 mt-1">33.3 / 100</div>
+                <div class="text-xs text-gray-400 mt-1">Czas: 6.64s | Koszt: $0.0014</div>
+            </div>
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Multi-Agent Tura 5</div>
+                <div class="text-2xl font-bold text-blue-600 mt-1">100.0 / 100</div>
+            </div>
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Multi-Agent Tura 10</div>
+                <div class="text-2xl font-bold text-indigo-600 mt-1">100.0 / 100</div>
+            </div>
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Multi-Agent Finał</div>
+                <div class="text-2xl font-bold text-green-600 mt-1">100.0 / 100</div>
+                <div class="text-xs text-gray-400 mt-1">Czas: 50.03s | Koszt: $0.0148</div>
+            </div>
+        </div>
+
+        <div class="p-4 bg-yellow-50 rounded-xl border border-yellow-200 mb-8">
+            <div class="text-xs font-semibold text-yellow-800 uppercase tracking-wider">Uzasadnienie Jury Sędziowskiego</div>
+            <div class="text-sm text-yellow-950 mt-1">[phi4:latest]: Kandydat W1[SwarmFinał] dostarcza poprawny wynik i uzasadnienie zgodne z WZORCEM, uzyskując pełną ocenę. Kandydat W2[Tura10] również dostarcza poprawny wynik i uzasadnienie zgodne z WZORCEM, uzyskując pełną ocenę. Kandydat W3[Solo] dostarcza błędny wynik 'Walbs' zamiast 'Waleas', co oznacza błędne przetworzenie znaku '`' na 'b' zamiast 'a', co stanowi halucynację. Mimo że próbuje wyjaśnić proces, błędny wynik prowadzi do oceny 25. Kandydat W4[Tura5] dostarcza poprawny wynik i uzasadnienie zgodne z WZORCEM, uzyskując pełną ocenę. | [qwen2.5:14b]: Kandydaci W1[SwarmFinał] i W4[Tura5] podali poprawny wynik i uzasadnienie, które jest zgodne z WZORCEM. Kandydat W2[Tura10] podał taki sam wynik, ale nie ma szczegółowego uzasadnienia, co może być uznane za nieścisłość, ale nadal jest poprawny wynik. Kandydat W3[Solo] podał błędny wynik 'Walbs' zamiast 'Waleas', co oznacza, że uzasadnienie jest błędne i zawiera halucynację. | [mistral-nemo:12b]: Kandydata W1[SwarmFinał], W2[Tura10] i W4[Tura5] poprawnie rozumieli zadanie i podali poprawny wynik. Kandydat W3[Solo] błędnie interpretował kod i podał błędny wynik, jednak jego uzasadnienie było poprawne.</div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div>
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <span class="w-3 h-3 bg-gray-400 rounded-full mr-2"></span>
+                    Solo Agent (ReAct)
+                </h2>
+                <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200 font-mono text-sm whitespace-pre-wrap leading-relaxed text-gray-800 max-h-[800px] overflow-y-auto">
+                    ZADANIE: Given the following Python code: `print(''.join([chr(ord(c) + 1) for c in 'V`kd`r']))`. What exactly will this code print to the console? Execute it and provide the result.
+
+--- Tura 1 (Solo ReAct) ---
+The given Python code snippet is performing a transformation on each character of the string `'V`kd`r'`. It converts each character to its ASCII value, increments it by 1, and then converts it back to a character. Finally, it joins all the transformed characters into a single string and prints it.
+
+Let's break down the transformation for each character:
+- 'V' -> 'W'
+- '`' -> 'a'
+- 'k' -> 'l'
+- 'd' -> 'e'
+- '`' -> 'b'
+- 'r' -> 's'
+
+Now, let's execute the code to confirm the result.
+```python
+print(''.join([chr(ord(c) + 1) for c in 'V`kd`r']))
+```
+ZATWIERDZAM WYNIK
+
+The code will print the string `Walbs`.
+[SYSTEM: Wynik wykonania kodu Python]:
+Waleas
+
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <span class="w-3 h-3 bg-green-500 rounded-full mr-2"></span>
+                    Multi-Agent Swarm
+                </h2>
+                <div class="max-h-[800px] overflow-y-auto pr-2">
+                    
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-cyan-100 text-cyan-800 mb-2">
+                    Python Developer (coder)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    ```python
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"># your code here
+print(''.join([chr(ord(c) + 1) for c in 'V`kd`r']))
+```
+The code takes each character in the string 'V`kd`r', converts it to its ASCII value using `ord()`, increments the value by 1, and then converts it back to a character using `chr()`. The result is a new string where each character is shifted by one in the ASCII table.
+[SYSTEM: Wynik wykonania kodu Python]:
+Waleas</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    QA Engineer / Debugger (qa_engineer)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    The code executed without errors, and the result is:
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">```
+Waleas
+```
+
+This output is produced by shifting each character in the input string 'V`kd`r' by one position in the ASCII table. Here's a breakdown of the transformation:
+
+- 'V' (ASCII 86) becomes 'W' (ASCII 87)
+- '`' (ASCII 96) becomes 'a' (ASCII 97)
+- 'k' (ASCII 107) becomes 'l' (ASCII 108)
+- 'd' (ASCII 100) becomes 'e' (ASCII 101)
+- '`' (ASCII 96) becomes 'a' (ASCII 97)
+- 'r' (ASCII 114) becomes 's' (ASCII 115)
+
+Thus, the final output is 'Waleas'.</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    Chief Logician (solver)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    To determine the output of the given Python code, we need to analyze the transformation applied to each character of the string `'V`kd`r'`. The code uses a list comprehension to iterate over each character, convert it to its ASCII value with `ord()`, increment this value by 1, and then convert it back to a character with `chr()`. Finally, the transformed characters are joined together to form a new string.
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">Let's break down the transformation step by step:
+
+1. **Character: 'V'**
+   - ASCII value of 'V': 86
+   - Increment by 1: 86 + 1 = 87
+   - Character for ASCII 87: 'W'
+
+2. **Character: '`'**
+   - ASCII value of '`': 96
+   - Increment by 1: 96 + 1 = 97
+   - Character for ASCII 97: 'a'
+
+3. **Character: 'k'**
+   - ASCII value of 'k': 107
+   - Increment by 1: 107 + 1 = 108
+   - Character for ASCII 108: 'l'
+
+4. **Character: 'd'**
+   - ASCII value of 'd': 100
+   - Increment by 1: 100 + 1 = 101
+   - Character for ASCII 101: 'e'
+
+5. **Character: '`'**
+   - ASCII value of '`': 96
+   - Increment by 1: 96 + 1 = 97
+   - Character for ASCII 97: 'a'
+
+6. **Character: 'r'**
+   - ASCII value of 'r': 114
+   - Increment by 1: 114 + 1 = 115
+   - Character for ASCII 115: 's'
+
+After applying the transformation to each character, we concatenate the results to form the final string:
+
+- 'V' becomes 'W'
+- '`' becomes 'a'
+- 'k' becomes 'l'
+- 'd' becomes 'e'
+- '`' becomes 'a'
+- 'r' becomes 's'
+
+Thus, the final output of the code is:
+
+```
+Waleas
+```
+
+This matches the result provided by the QA Engineer and confirms the correctness of the transformation process.</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800 mb-2">
+                    Lead Reviewer (critic)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    The Python code provided and its execution have been thoroughly analyzed and the result has been confirmed to be accurate. The transformation process correctly shifts each character in the string `'V`kd`r'` by one position in the ASCII table, resulting in the string `'Waleas'`.
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">Since the solution is completely flawless, fully answers the task, and is proven, the keyword to end the solving process is:
+
+ZATWIERDZAM WYNIK</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 mb-2">
+                    Secretary (secretary)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800 mb-2">
+                    Based on the solution accepted by the Critic, the final answer is:
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">The Python code `print(''.join([chr(ord(c) + 1) for c in 'V`kd`r']))` will print the string `'Waleas'` to the console.</div>
+            </div>
+            
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

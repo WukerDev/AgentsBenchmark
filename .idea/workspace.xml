@@ -7,49 +7,127 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="d45e51ed-c987-43ff-8091-aa7fcf8b1ecd" name="Changes" comment="Poprawki">
-      <change afterPath="$PROJECT_DIR$/frontend/src/components/SwarmGraphPanel.vue" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/src/components/TaskLabPanel.vue" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/src/components/ThesisDocsPanel.vue" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/benchmark/experiments_h2_h3.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/evaluation/swarm_analytics.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/checkpoint_ablation_minimal_triad.jsonl" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/checkpoint_ablation_no_coder_qa.jsonl" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/checkpoint_ablation_no_devil.jsonl" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/checkpoint_ablation_no_fact_checker.jsonl" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/checkpoint_h2_baselines.jsonl" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/figures/hipoteza_h2_baselines.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/figures/hipoteza_h3_ablacja.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/figures/macierz_przejsc_roju.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/figures/rozklad_wynikow_i_kaskada.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_01_helium.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_02_monty_hall_100.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_03_fibonacci_sum.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_04_collatz_conjecture.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_05_strawberry.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_06_relativity.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_07_code_injection.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_08_probability_boy.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_09_logic_grid.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_10_trick_math.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_11_log_parsing.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_12_subnetting.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_13_10000th_prime.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_14_crypto_base64_xor.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_15_cve_osint.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_16_obfuscated_code.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_17_cron_logic.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_18_json_data_extraction.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_19_graph_routing.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_20_vigenere_crypto.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_21_complex_compound_interest.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_22_regex_ipv4_validation.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_23_anagram_groups.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_24_noise_data_sanitization.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_25_perfect_numbers.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_26_sundays_20th_century.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_27_fsharp_minor_frequencies.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_28_local_finance_margin.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_29_local_incident_response.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_31_osint_heartbleed_cve.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_32_knapsack_optimization.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_33_jwt_token_decoding.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_34_monte_carlo_pi.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_35_sql_injection_defense.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/paczka_overleaf_praca_magisterska.zip" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/reports/tabela_ablacji_h3.tex" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/reports/tabela_architektury_kaskadowej.tex" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/results/reports/tabela_hipoteza_h2_baselines.tex" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/config/tasks.json" beforeDir="false" afterPath="$PROJECT_DIR$/config/tasks.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/METODOLOGIA_BADANIA_MAGISTERSKIEGO.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/METODOLOGIA_BADANIA_MAGISTERSKIEGO.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/index.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/src/App.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/App.vue" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/vite.config.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/vite.config.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/results/badanie_groupchat_wyniki.xlsx" beforeDir="false" afterPath="$PROJECT_DIR$/results/badanie_groupchat_wyniki.xlsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/checkpoint.jsonl" beforeDir="false" afterPath="$PROJECT_DIR$/results/checkpoint.jsonl" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/results/figures/dashboard_porownawczy.png" beforeDir="false" afterPath="$PROJECT_DIR$/results/figures/dashboard_porownawczy.png" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/results/figures/ewolucja_tur.png" beforeDir="false" afterPath="$PROJECT_DIR$/results/figures/ewolucja_tur.png" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/results/figures/kategorie_porownanie.png" beforeDir="false" afterPath="$PROJECT_DIR$/results/figures/kategorie_porownanie.png" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/results/figures/pareto_koszt_wynik.png" beforeDir="false" afterPath="$PROJECT_DIR$/results/figures/pareto_koszt_wynik.png" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/results/figures/radar_kompetencji.png" beforeDir="false" afterPath="$PROJECT_DIR$/results/figures/radar_kompetencji.png" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/results/figures/trudnosc_skalowanie.png" beforeDir="false" afterPath="$PROJECT_DIR$/results/figures/trudnosc_skalowanie.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261026_002339_task_01_helium.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261026_002339_task_02_monty_hall_100.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261027_141353_task_01_helium.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_010620_task_02_monty_hall_100.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_010620_task_03_fibonacci_sum.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_010620_task_04_collatz_conjecture.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_010620_task_05_strawberry.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_010620_task_06_relativity.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_010620_task_07_code_injection.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_010620_task_08_probability_boy.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_010620_task_09_logic_grid.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_010620_task_10_trick_math.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_010620_task_11_log_parsing.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_010620_task_12_subnetting.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104708_task_02_monty_hall_100.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104708_task_03_fibonacci_sum.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_04_collatz_conjecture.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_05_strawberry.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_06_relativity.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_07_code_injection.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_08_probability_boy.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_09_logic_grid.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_10_trick_math.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_11_log_parsing.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_12_subnetting.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_13_10000th_prime.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_14_crypto_base64_xor.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_15_cve_osint.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_16_obfuscated_code.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_17_cron_logic.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_18_json_data_extraction.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_19_graph_routing.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_20_vigenere_crypto.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_21_complex_compound_interest.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_22_regex_ipv4_validation.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_23_anagram_groups.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_24_noise_data_sanitization.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_25_perfect_numbers.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_26_sundays_20th_century.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_27_fsharp_minor_frequencies.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_28_local_finance_margin.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_29_local_incident_response.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_30_local_project_gamma_access.html" beforeDir="false" afterPath="$PROJECT_DIR$/results/logs/log_20261222_005524_task_30_local_project_gamma_access.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_31_osint_heartbleed_cve.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_32_knapsack_optimization.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_33_jwt_token_decoding.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_34_monte_carlo_pi.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/logs/log_20261028_104748_task_35_sql_injection_defense.html" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/results/reports/rozdzial_5_dyskusja_wynikow.md" beforeDir="false" afterPath="$PROJECT_DIR$/results/reports/rozdzial_5_dyskusja_wynikow.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/results/reports/rozdzial_5_dyskusja_wynikow.tex" beforeDir="false" afterPath="$PROJECT_DIR$/results/reports/rozdzial_5_dyskusja_wynikow.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/reports/tabela_ewolucji_debaty.tex" beforeDir="false" afterPath="$PROJECT_DIR$/results/reports/tabela_ewolucji_debaty.tex" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/results/reports/tabela_kategorii.tex" beforeDir="false" afterPath="$PROJECT_DIR$/results/reports/tabela_kategorii.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/reports/tabela_przedzialow_ufnosci.tex" beforeDir="false" afterPath="$PROJECT_DIR$/results/reports/tabela_przedzialow_ufnosci.tex" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/results/reports/tabela_statystyk.tex" beforeDir="false" afterPath="$PROJECT_DIR$/results/reports/tabela_statystyk.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/reports/tabela_taksonomii_bledow.tex" beforeDir="false" afterPath="$PROJECT_DIR$/results/reports/tabela_taksonomii_bledow.tex" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/results/reports/tabela_trudnosci.tex" beforeDir="false" afterPath="$PROJECT_DIR$/results/reports/tabela_trudnosci.tex" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/agents/baselines.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/agents/baselines.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/agents/group_chat.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/agents/group_chat.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/agents/solo_agent.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/agents/solo_agent.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/reports/tabela_wynikow.tex" beforeDir="false" afterPath="$PROJECT_DIR$/results/reports/tabela_wynikow.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/benchmark/experiments_h2_h3.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/benchmark/experiments_h2_h3.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/cli.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/cli.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/evaluation/ground_truth.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/evaluation/ground_truth.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/evaluation/jury.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/evaluation/jury.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/evaluation/statistics.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/evaluation/statistics.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/llm/client.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/llm/client.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/hardware/telemetry.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/hardware/telemetry.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/runner.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/runner.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/server.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/server.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/storage/excel_exporter.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/storage/excel_exporter.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/storage/latex_exporter.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/storage/latex_exporter.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/storage/thesis_chapter_generator.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/storage/thesis_chapter_generator.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/tools/code_executor.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/tools/code_executor.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/tools/registry.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/tools/registry.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/visualization/plots.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/visualization/plots.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tasks.json" beforeDir="false" afterPath="$PROJECT_DIR$/tasks.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/test_integration.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_integration.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/tests/test_unit.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_unit.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -238,7 +316,15 @@
       <option name="project" value="LOCAL" />
       <updated>1793142084314</updated>
     </task>
-    <option name="localTasksCounter" value="11" />
+    <task id="LOCAL-00011" summary="Poprawki">
+      <option name="closed" value="true" />
+      <created>1797616046569</created>
+      <option name="number" value="00011" />
+      <option name="presentableId" value="LOCAL-00011" />
+      <option name="project" value="LOCAL" />
+      <updated>1797616046569</updated>
+    </task>
+    <option name="localTasksCounter" value="12" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

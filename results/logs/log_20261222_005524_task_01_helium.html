@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zadanie task_01_helium - Log Badania</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-gray-50 min-h-screen text-gray-900 p-6 md:p-12">
+    <div class="max-w-6xl mx-auto">
+        <div class="mb-8">
+            <a href="../index.html" class="text-blue-600 hover:underline text-sm font-medium">&larr; Powrót do pulpitu wyników</a>
+            <h1 class="text-3xl font-bold mt-2 text-gray-900">task_01_helium</h1>
+            <div class="mt-4 p-4 rounded-xl bg-blue-50 border border-blue-200">
+                <div class="text-xs font-semibold text-blue-700 uppercase tracking-wider">Treść zadania</div>
+                <div class="text-base text-blue-950 font-medium mt-1">You are sitting in a tightly closed car that rapidly accelerates forward. You are holding a helium balloon on a string. Which way will the balloon tilt relative to the inside of the car? Justify physically.</div>
+                <div class="mt-3 pt-3 border-t border-blue-200">
+                    <span class="text-xs font-semibold text-blue-700 uppercase">Wzorzec (Ground Truth):</span>
+                    <span class="text-sm text-blue-900 ml-1">Forward - the same direction as car is moving. (According to the acceleration vector). The air in the car is heavier than helium and due to inertia moves backward, pushing the lighter balloon forward (pressure gradient).</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Solo ReAct Score</div>
+                <div class="text-2xl font-bold text-gray-800 mt-1">100.0 / 100</div>
+                <div class="text-xs text-gray-400 mt-1">Czas: 17.97s | Koszt: $0.0016</div>
+            </div>
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Multi-Agent Tura 5</div>
+                <div class="text-2xl font-bold text-blue-600 mt-1">100.0 / 100</div>
+            </div>
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Multi-Agent Tura 10</div>
+                <div class="text-2xl font-bold text-indigo-600 mt-1">100.0 / 100</div>
+            </div>
+            <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="text-xs text-gray-500 font-medium">Multi-Agent Finał</div>
+                <div class="text-2xl font-bold text-green-600 mt-1">100.0 / 100</div>
+                <div class="text-xs text-gray-400 mt-1">Czas: 104.03s | Koszt: $0.0167</div>
+            </div>
+        </div>
+
+        <div class="p-4 bg-yellow-50 rounded-xl border border-yellow-200 mb-8">
+            <div class="text-xs font-semibold text-yellow-800 uppercase tracking-wider">Uzasadnienie Jury Sędziowskiego</div>
+            <div class="text-sm text-yellow-950 mt-1">[phi4:latest]: Wszystkie kandydaci (W1[Tura10], W2[Solo], W3[SwarmFinał], W4[Tura5]) dostarczają poprawnych odpowiedzi, które są zgodne z WZORCEM. Każdy kandydat poprawnie wyjaśnia, że heliumowy balon tilkuje do przodu z powodu gradientu ciśnienia spowodowanego przyspieszeniem samochodu, co powoduje, że powietrze w samochodzie przesuwa się do tyłu, tworząc niższe ciśnienie na przodzie. Balon, będący mniej gęsty niż powietrze, porusza się w kierunku niższego ciśnienia, co prowadzi do tilku do przodu. Uzasadnienia są spójne, precyzyjne i odzwierciedlają poprawne zrozumienie fizyki zaangażowanej w scenariusz. Brak jest żadnych nieścisłości, błędów logicznych ani niezgodności z WZORCEM, co uzasadnia pełną ocenę punktową dla każdego kandydata. | [qwen2.5:14b]: Wszystkie odpowiedzi są poprawne i zgodne z WZORCEM. Kandydaci W1[Tura10], W2[Solo], W3[SwarmFinał] i W4[Tura5] przedstawili poprawny wynik (balon zanurzony w helii zanurzy się w kierunku przodu samochodu) oraz poprawne uzasadnienie oparte na zasadach inercji i bujancji. Brak widocznych błędów lub halucynacji. | [mistral-nemo:12b]: Wszystkie odpowiedzi są poprawne i zgodne z WZORCEM. Poprawne uzasadnienie i dowód w każdym przypadku.</div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div>
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <span class="w-3 h-3 bg-gray-400 rounded-full mr-2"></span>
+                    Solo Agent (ReAct)
+                </h2>
+                <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-200 font-mono text-sm whitespace-pre-wrap leading-relaxed text-gray-800 max-h-[800px] overflow-y-auto">
+                    ZADANIE: You are sitting in a tightly closed car that rapidly accelerates forward. You are holding a helium balloon on a string. Which way will the balloon tilt relative to the inside of the car? Justify physically.
+
+--- Tura 1 (Solo ReAct) ---
+To analyze the behavior of the helium balloon in a car that rapidly accelerates forward, we need to consider the forces acting on the balloon. A helium balloon floats because it is less dense than the surrounding air and experiences an upward buoyant force. However, when the car accelerates, there is an apparent force that acts in the opposite direction of the acceleration, known as the inertial force or pseudo-force.
+
+Let's break it down:
+
+1. **Buoyant Force**: The balloon is lighter than the surrounding air and would naturally float upwards if there were no acceleration.
+2. **Inertial Force**: When the car accelerates forward, everything inside the car, including the air, experiences an apparent force pushing it backward. This means that the air inside the car will be pushed towards the back of the car.
+
+Since the air is pushed towards the back of the car, the density of the air in the front of the car will be lower than in the back. The balloon, being less dense than the surrounding air, will move towards the area of lower air density, which is the front of the car.
+
+Therefore, the balloon will tilt forward, towards the front of the car.
+
+**ZATWIERDZAM WYNIK**: The helium balloon will tilt forward, towards the front of the car, when the car accelerates rapidly forward.
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <span class="w-3 h-3 bg-green-500 rounded-full mr-2"></span>
+                    Multi-Agent Swarm
+                </h2>
+                <div class="max-h-[800px] overflow-y-auto pr-2">
+                    
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    Chief Logician (solver)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    To determine the direction in which the helium balloon will tilt relative to the inside of the car when it rapidly accelerates forward, we need to consider the physical principles involved, particularly those related to buoyancy and inertia.
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">### Step-by-Step Analysis:
+
+1. **Understanding the Scenario:**
+   - You are in a car that is accelerating forward.
+   - You have a helium balloon tied to a string inside the car.
+
+2. **Inertia and Air Movement:**
+   - When the car accelerates forward, everything inside the car experiences inertia. This means objects tend to resist changes in motion.
+   - The air inside the car, due to its inertia, will tend to "lag" behind as the car moves forward. This creates a higher pressure at the back of the car and a lower pressure at the front.
+
+3. **Buoyancy in a Fluid:**
+   - Helium balloons float because helium is less dense than air, creating a buoyant force that pushes the balloon upward.
+   - In a non-accelerating environment, the balloon rises because of this buoyancy.
+
+4. **Effect of Pressure Gradient:**
+   - Due to the forward acceleration, the pressure gradient inside the car causes the air to move slightly backward.
+   - The balloon, being buoyant, will move towards the area of lower pressure, which is towards the front of the car.
+
+5. **Conclusion:**
+   - As the car accelerates forward, the helium balloon will tilt forward relative to the inside of the car.
+   - This is because the balloon moves towards the lower pressure area created by the backward movement of the air inside the car.
+
+### Physical Justification:
+
+- **Inertia of Air:** The air inside the car resists the forward acceleration, creating a pressure gradient with higher pressure at the back.
+- **Buoyant Force:** The helium balloon moves towards the lower pressure area, which is at the front of the car, due to its buoyancy.
+- **Resulting Motion:** The balloon tilts forward as the car accelerates.
+
+This explanation aligns with the principles of fluid dynamics and buoyancy, providing a clear physical justification for the observed behavior of the helium balloon in an accelerating car.</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800 mb-2">
+                    Devil's Advocate (devil)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    The helium balloon will tilt forward relative to the inside of the car when the car rapidly accelerates forward. This occurs because the pressure gradient created by the car's acceleration causes the air inside to move backward, creating a lower pressure area at the front. The buoyant helium balloon, seeking the lower pressure, moves forward, resulting in a forward tilt.
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">**Answer:** The balloon tilts forward.</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800 mb-2">
+                    Lead Reviewer (critic)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    The analysis provided by the Chief Logician is correct and well-justified. The helium balloon will indeed tilt forward when the car accelerates due to the pressure gradient created inside the car. Here’s a concise summary of the reasoning:
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">1. **Inertia of Air:** When the car accelerates forward, the air inside the car tends to lag behind, creating higher pressure at the back and lower pressure at the front.
+2. **Buoyancy of Helium Balloon:** The helium balloon, being less dense than air, will move towards the lower pressure area, which is at the front of the car.
+
+Therefore, the balloon tilts forward relative to the inside of the car.
+
+**Final Answer:** The balloon tilts forward.
+
+**ZATWIERDZAM WYNIK**</div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 mb-2">
+                    Secretary (secretary)
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap"></div>
+            </div>
+            
+            <div class="mb-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+                    **Final Answer:**
+                </div>
+                <div class="text-sm text-gray-800 leading-relaxed font-mono whitespace-pre-wrap">The helium balloon will tilt forward relative to the inside of the car when it rapidly accelerates forward. This occurs because the pressure gradient created by the car's acceleration causes the air inside to move backward, creating a lower pressure area at the front. The buoyant helium balloon, seeking the lower pressure, moves forward, resulting in a forward tilt.
+
+**Justification:**
+
+The balloon tilts forward due to the combination of two physical principles:
+
+1. **Inertia of Air:** The air inside the car resists the forward acceleration, creating a pressure gradient with higher pressure at the back and lower pressure at the front.
+2. **Buoyancy of Helium Balloon:** The helium balloon, being less dense than air, moves towards the lower pressure area, which is at the front of the car.
+
+**Conclusion:**
+
+When the car accelerates forward, the helium balloon will tilt forward relative to the inside of the car due to the pressure gradient and buoyancy.</div>
+            </div>
+            
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

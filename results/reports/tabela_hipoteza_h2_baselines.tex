@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Weryfikacja Hipotezy $H_2$: Porównanie z zaawansowanymi baseline'ami jednoagentowymi (N=35)}
+\label{tab:hipoteza_h2_baselines}
+\begin{tabular}{lcccccc}
+\hline
+\textbf{Architektura} & \textbf{Śr. Wynik} & \textbf{GT Pass} & \textbf{Śr. Tokeny} & \textbf{Śr. Czas} & \textbf{Przewaga Roju} & \textbf{Wilcoxon $p$} \\
+\hline
+Solo ReAct (1 próba) & 72.86 & 71.4\% & 1699 & 15.3s & +15.47 & 0.01747 \\
+Solo Reflexion (Samo-krytyka) & 73.57 & 62.9\% & 4273 & 32.1s & +14.76 & 0.01976 \\
+Solo Best-of-3 (T=0.7) & 63.10 & 77.1\% & 6422 & 43.8s & +25.24 & 0.00064 \\
+Multi-Agent Swarm (10 ról) & 88.33 & 74.3\% & 13983 & 77.9s & 0.00 & referencja \\
+\hline
+\end{tabular}
+\end{table}

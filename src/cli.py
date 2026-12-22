@@ -17,7 +17,11 @@ from src.storage.excel_exporter import ExcelBenchmarkExporter
 from src.storage.latex_exporter import LatexExporter
 from src.storage.thesis_chapter_generator import ThesisChapterGenerator
 from src.visualization.plots import BenchmarkVisualizer
-from src.benchmark.experiments_h2_h3 import run_h2_baselines_study, run_h3_ablation_study
+from src.benchmark.experiments_h2_h3 import (
+    run_h2_baselines_study,
+    run_h3_ablation_study,
+    run_full_thesis_suite,
+)
 
 app = typer.Typer(
     help="AiAgents Task Solving Benchmark - Platforma Badawcza do Pracy Magisterskiej",
@@ -238,6 +242,48 @@ def run_h3(
     console.print("[bold cyan]Uruchamiam potok Badania Ablacyjnego Hipotezy H3...[/bold cyan]")
     summary = run_h3_ablation_study(variants=v_list, provider=provider, use_subset_10=subset_10, resume=resume, dry_run=dry_run)
     console.print(f"[bold green][OK] Zakończono H3! Przeanalizowano {len(summary.get('variants', []))} wariantów.[/bold green]")
+
+
+@app.command("run-all")
+def run_all(
+    provider: Optional[str] = typer.Option(None, "--provider", "-p", help="Dostawca LLM: ollama, groq, openai, openrouter"),
+    fresh: bool = typer.Option(False, "--fresh", help="Wyczyść stare checkpointy (z automatycznym backupem) i policz wszystko od zera"),
+    resume: bool = typer.Option(True, "--resume/--no-resume", help="Wznawiaj od istniejących checkpointów (użyj --no-resume lub --fresh dla czystego startu)"),
+    h2_subset_10: bool = typer.Option(False, "--h2-subset-10/--h2-full", help="Dla H2: domyślnie pełne 35 zadań (--h2-subset-10 dla szybkich 10 zadań)"),
+    h3_subset_10: bool = typer.Option(True, "--h3-subset-10/--h3-full", help="Dla H3: domyślnie 10 zadań diagnostycznych (--h3-full dla pełnych 35 zadań)"),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Szybki test wszystkich 4 etapów bez odpytywania LLM"),
+):
+    """
+    Kompletny pakiet magisterski (1 komenda na noc): H1+H4 (35 zadań) -> H2 (Reflexion + Best-of-3) -> H3 (Ablacja) -> Raporty LaTeX, Wykresy 300 DPI i Paczka Overleaf ZIP.
+    """
+    effective_resume = False if fresh else resume
+    console.print(
+        "[bold magenta]=== URUCHAMIAM KOMPLETNY PAKIET MAGISTERSKI (H1 + H2 + H3 + H4 + OVERLEAF ZIP) ===[/bold magenta]"
+    )
+    console.print(
+        f"[dim]Dostawca:[/dim] {provider or config.system.default_provider} | "
+        f"[dim]Wznawianie:[/dim] {effective_resume} | "
+        f"[dim]H2:[/dim] {'10 zadań' if h2_subset_10 else '35 zadań'} | "
+        f"[dim]H3 Ablacja:[/dim] {'10 zadań' if h3_subset_10 else '35 zadań'}"
+    )
+    try:
+        res = run_full_thesis_suite(
+            provider=provider,
+            resume=effective_resume,
+            dry_run=dry_run,
+            h2_subset_10=h2_subset_10,
+            h3_subset_10=h3_subset_10,
+        )
+    except RuntimeError as err:
+        console.print(f"[bold red][BŁĄD ŚRODOWISKA]:[/bold red] {err}")
+        raise typer.Exit(code=1)
+
+    mins = round(res.get("elapsed_seconds", 0) / 60.0, 1)
+    console.print(f"\n[bold green]=== PAKIET MAGISTERSKI ZAKOŃCZONY POMYŚLNIE ({mins} min) ===[/bold green]")
+    if res.get("overleaf_zip"):
+        console.print(f"[bold cyan][GOTOWA PACZKA OVERLEAF]:[/bold cyan] [underline]{res['overleaf_zip']}[/underline]")
+    if not dry_run:
+        audit()
 
 
 if __name__ == "__main__":

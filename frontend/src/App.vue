@@ -344,6 +344,18 @@
                     </v-btn>
 
                     <v-btn
+                      v-if="!status.benchmark_running"
+                      color="secondary"
+                      size="large"
+                      prepend-icon="mdi-rocket-launch"
+                      elevation="2"
+                      :loading="startingFullSuite"
+                      @click="startFullMasterSuite"
+                    >
+                      Pełny Pakiet Magisterski (H₁–H₄)
+                    </v-btn>
+
+                    <v-btn
                       v-else
                       color="error"
                       size="large"
@@ -1170,6 +1182,7 @@ const winnerFilterOptions = [
 const lightbox = ref({ show: false, filename: '' })
 
 const startingBenchmark = ref(false)
+const startingFullSuite = ref(false)
 const runningSingleTask = ref(false)
 const savingAgents = ref(false)
 const generatingReports = ref(false)
@@ -1604,6 +1617,25 @@ async function startH3Study(opts = {}) {
     fetchData()
   } catch (err) {
     showToast(err.response?.data?.detail || 'Błąd uruchamiania ablacji H₃', 'error')
+  }
+}
+
+async function startFullMasterSuite() {
+  startingFullSuite.value = true
+  try {
+    await axios.post('/api/experiments/run-all', {
+      provider: selectedProvider.value,
+      resume: resumeCheckpoint.value,
+      dry_run: dryRun.value,
+      h2_subset_10: false,
+      h3_subset_10: true
+    })
+    showToast('Uruchomiono Pełny Pakiet Magisterski (H₁ + H₂ + H₃ + Raporty Overleaf)!', 'success')
+    fetchData()
+  } catch (err) {
+    showToast(err.response?.data?.detail || 'Błąd uruchamiania pełnego pakietu', 'error')
+  } finally {
+    startingFullSuite.value = false
   }
 }
 

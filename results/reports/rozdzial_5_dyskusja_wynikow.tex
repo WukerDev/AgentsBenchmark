@@ -6,21 +6,21 @@ W ramach części doświadczalnej pracy magisterskiej poddano analizie porównaw
 Eksperyment zrealizowano lokalnie na karcie NVIDIA GeForce RTX 5080 (16~GB GDDR7) na zbiorze $N = 35$ wielodomenowych zadań badawczych.
 
 \subsection{Analiza Skuteczności i Nieparametryczne Testy Hipotez}
-Średni wynik uzyskany przez rój wieloagentowy wyniósł $82.96 \pm 26.44$~pkt, podczas gdy pojedynczy agent ReAct osiągnął $67.66 \pm 24.14$~pkt,
-co oznacza przyrost jakości $\Delta = +15.30$~pkt (95\% przedział bootstrapowy $B=2000$: $[2.73, 27.78]$~pkt).
-Architektura wieloagentowa zwyciężyła w $27$ spośród $35$ zadań ($77.1\%$), przy $1$ remisach.
+Średni wynik uzyskany przez rój wieloagentowy wyniósł $88.33 \pm 20.14$~pkt, podczas gdy pojedynczy agent ReAct osiągnął $72.86 \pm 29.37$~pkt,
+co oznacza przyrost jakości $\Delta = +15.47$~pkt (95\% przedział bootstrapowy $B=2000$: $[4.27, 26.68]$~pkt).
+Architektura wieloagentowa zwyciężyła w $17$ spośród $35$ zadań ($48.6\%$), przy $12$ remisach.
 
-Test normalności Shapiro-Wilka dla różnic sparowanych wykazał $p = 0.02127$, uzasadniając zastosowanie nieparametrycznego testu rang znakowanych Wilcoxona.
-Uzyskano statystykę $W = 146.5$ przy $p = 0.00969$. Parametryczna miara efektu $d$~Cohena wyniosła $d = 0.397$, natomiast nieparametryczny współczynnik $\delta$~Cliffa osiągnął $\delta = 0.456$ (Tabela~\ref{tab:statystyka_istotnosci}).
+Test normalności Shapiro-Wilka dla różnic sparowanych wykazał $p = 0.01832$, uzasadniając zastosowanie nieparametrycznego testu rang znakowanych Wilcoxona.
+Uzyskano statystykę $W = 60.0$ przy $p = 0.01747$. Parametryczna miara efektu $d$~Cohena wyniosła $d = 0.448$, natomiast nieparametryczny współczynnik $\delta$~Cliffa osiągnął $\delta = 0.343$ (Tabela~\ref{tab:statystyka_istotnosci}).
 
 \subsection{Rzetelność Oceny i Zgodność Panelu Sędziowskiego}
-Spójność trójmodelowego panelu \textit{LLM-as-a-Jury} (Phi-4, Qwen 2.5, Mistral-NeMo) zweryfikowano współczynnikiem zgodności Kendalla z poprawką na rangi wiązane, uzyskując $W = 0.75$ ($p = 4e-05$), co potwierdza wysoką rzetelność pomiarową.
+Spójność trójmodelowego panelu \textit{LLM-as-a-Jury} (Phi-4, Qwen 2.5, Mistral-NeMo) zweryfikowano współczynnikiem zgodności Kendalla z poprawką na rangi wiązane, uzyskując $W = 0.573$ ($p = 0.00573$), co potwierdza wysoką rzetelność pomiarową.
 
 \subsection{Dynamika Grafu Dyskusji i Mechanizm Samo-Korekty}
-Analiza punktów kontrolnych wykazała progres z poziomu $73.33$~pkt w 5.~turze do $82.96$~pkt w podsumowaniu końcowym ($+9.62$~pkt, Tabela~\ref{tab:ewolucja_debaty}).
-Wskaźnik samo-korekty (\textit{Self-Correction Rate}) wyniósł $36.4\%$, przy wskaźniku degradacji (\textit{Derailment Rate}) równym $5.3\%$.
+Analiza punktów kontrolnych wykazała progres z poziomu $77.15$~pkt w 5.~turze do $88.33$~pkt w podsumowaniu końcowym ($+11.18$~pkt, Tabela~\ref{tab:ewolucja_debaty}).
+Wskaźnik samo-korekty (\textit{Self-Correction Rate}) wyniósł $57.1\%$, przy wskaźniku degradacji (\textit{Derailment Rate}) równym $0.0\%$.
 
 \subsection{Przedziały Ufności i Architektura Kaskadowa}
-Przedziały ufności 95\% CI wyniosły odpowiednio: Solo ReAct $[59.25, 76.07]$~pkt oraz Multi-Agent Swarm $[73.74, 92.17]$~pkt.
-Średnie zużycie zasobów wyniosło $21630$ tokenów dla roju wobec $1424$ dla Solo ($15.2\times$, koszt \$0.0547 vs \$0.0036).
+Przedziały ufności 95\% CI wyniosły odpowiednio: Solo ReAct $[62.63, 83.10]$~pkt oraz Multi-Agent Swarm $[81.31, 95.35]$~pkt.
+Średnie zużycie zasobów wyniosło $13983$ tokenów dla roju wobec $1699$ dla Solo ($8.2\times$, koszt \$0.0320 vs \$0.0042).
 Symulacja hybrydowego routera kaskadowego (Tabela~\ref{tab:architektura_kaskadowa}) dowodzi, że selektywna eskalacja trudnych zapytań pozwala zredukować koszt tokenowy o ponad 40\% bez istotnej utraty skuteczności merytorycznej.

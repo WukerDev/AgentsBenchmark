@@ -22,7 +22,12 @@ from src.evaluation.swarm_analytics import (
 from src.evaluation.failure_taxonomy import FailureTaxonomy
 from src.hardware.telemetry import HardwareProfiler
 from src.benchmark.ablation import ABLATION_VARIANTS, get_ablation_agents_config, create_ablation_runner
-from src.benchmark.experiments_h2_h3 import run_h2_baselines_study, run_h3_ablation_study, DIAGNOSTIC_SUBSET_10
+from src.benchmark.experiments_h2_h3 import (
+    run_h2_baselines_study,
+    run_h3_ablation_study,
+    run_full_thesis_suite,
+    DIAGNOSTIC_SUBSET_10,
+)
 from src.evaluation.jury import LLMJury
 from src.llm.client import LLMResponse
 from src.tools.code_executor import execute_python_code
@@ -482,12 +487,19 @@ class TestBlindJuryAndH2H3Pipelines:
             h3_res = run_h3_ablation_study(variants=["no_devil", "minimal_triad"], task_ids=subset, resume=False, dry_run=True)
             assert h3_res["available"] is True
             assert len(h3_res["variants"]) >= 2
+
+            full_res = run_full_thesis_suite(task_ids=subset[:1], resume=False, dry_run=True, no_live=True)
+            assert full_res["status"] == "completed"
         finally:
             for p in [
                 get_h2_checkpoint_path(dry_run=True),
                 get_ablation_checkpoint_path("full_swarm", dry_run=True),
                 get_ablation_checkpoint_path("no_devil", dry_run=True),
                 get_ablation_checkpoint_path("minimal_triad", dry_run=True),
+                get_ablation_checkpoint_path("no_fact_checker", dry_run=True),
+                get_ablation_checkpoint_path("no_coder_qa", dry_run=True),
+                BASE_DIR / "results" / "checkpoint_dry_run.jsonl",
+                BASE_DIR / "results" / "badanie_dry_run_wyniki.xlsx",
             ]:
                 if p.exists():
                     p.unlink()
